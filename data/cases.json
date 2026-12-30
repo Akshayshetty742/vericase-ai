@@ -1,0 +1,217 @@
+[
+  {
+    "case_id": "DEMO-001",
+    "title": "Amlodipine — Suspect Dose Strength Discrepancy",
+    "is_synthetic": true,
+    "received_date": "2026-04-06",
+    "reporter": "Hospital Pharmacist (HCP)",
+    "patient": {
+      "initials": "M.R.",
+      "age": 64,
+      "sex": "Female",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Amlodipine",
+      "dose_value": 50,
+      "dose_unit": "mg",
+      "frequency": "once daily",
+      "route": "Oral",
+      "indication": "Essential hypertension"
+    },
+    "therapy_start_date": "2026-04-01",
+    "event_onset_date": "2026-04-03",
+    "coded_events": [
+      "Hypotension"
+    ],
+    "seriousness": true,
+    "seriousness_criteria": [
+      "Hospitalisation"
+    ],
+    "outcome": "Recovering",
+    "narrative": "A 64-year-old female taking amlodipine for essential hypertension presented with symptomatic hypotension on 03 Apr 2026, two days after therapy initiation on 01 Apr 2026. The structured case record lists amlodipine 50 mg once daily; the patient was admitted for blood pressure stabilization and is currently recovering.",
+    "passages": [
+      {
+        "passage_id": "DEMO-001-P01",
+        "doc_name": "Initial CIOMS I Form",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 2,
+        "text": "Suspect product recorded at intake as amlodipine 50 mg oral once daily starting 01 Apr 2026. Primary reported reaction is hypotension with onset on 03 Apr 2026.",
+        "ocr_confidence": 0.96
+      },
+      {
+        "passage_id": "DEMO-001-P02",
+        "doc_name": "ER Triage Note",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 4,
+        "text": "Patient admitted on 03 Apr 2026 for observation and IV fluids due to hypotension. Clinical status noted as recovering prior to ward transfer.",
+        "ocr_confidence": 0.94
+      },
+      {
+        "passage_id": "DEMO-001-P03",
+        "doc_name": "Follow-up Letter",
+        "version": "v1",
+        "page": 2,
+        "paragraph": 3,
+        "text": "Patient had been taking amlodipine 5 mg once daily as prescribed by her GP prior to admission. No intentional overdose was reported.",
+        "ocr_confidence": 0.62
+      }
+    ]
+  },
+  {
+    "case_id": "DEMO-002",
+    "title": "Amoxicillin — Uncoded Symptom & Outcome Verification",
+    "is_synthetic": true,
+    "received_date": "2026-04-14",
+    "reporter": "Attending Physician (HCP)",
+    "patient": {
+      "initials": "A.K.",
+      "age": 38,
+      "sex": "Male",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Amoxicillin",
+      "dose_value": 500,
+      "dose_unit": "mg",
+      "frequency": "three times daily",
+      "route": "Oral",
+      "indication": "Acute sinusitis"
+    },
+    "therapy_start_date": "2026-04-10",
+    "event_onset_date": "2026-04-12",
+    "coded_events": [
+      "Rash"
+    ],
+    "seriousness": true,
+    "seriousness_criteria": [
+      "Hospitalisation"
+    ],
+    "outcome": "Recovered",
+    "narrative": "Two days after starting amoxicillin 500 mg three times daily on 10 Apr 2026, the patient developed itching and a raised rash across both forearms and trunk on 12 Apr 2026. Only Rash is coded in the structured event list. The patient was hospitalised for observation and is marked Recovered.",
+    "passages": [
+      {
+        "passage_id": "DEMO-002-P01",
+        "doc_name": "Case Narrative Form",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 2,
+        "text": "Itching and a raised rash developed on both forearms and trunk on 12 Apr 2026, two days after initiating amoxicillin 500 mg three times daily on 10 Apr 2026.",
+        "ocr_confidence": 0.97
+      },
+      {
+        "passage_id": "DEMO-002-P02",
+        "doc_name": "Hospital Discharge Summary",
+        "version": "v2",
+        "page": 1,
+        "paragraph": 4,
+        "text": "Patient was hospitalised overnight for antihistamine therapy and discharged after symptoms subsided; final outcome recorded as Recovered.",
+        "ocr_confidence": 0.93
+      }
+    ]
+  },
+  {
+    "case_id": "DEMO-003",
+    "title": "Ibuprofen — Event Onset Date & TTO Conflict",
+    "is_synthetic": true,
+    "received_date": "2026-05-24",
+    "reporter": "Nephrology Registrar (HCP)",
+    "patient": {
+      "initials": "S.P.",
+      "age": 52,
+      "sex": "Female",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Ibuprofen",
+      "dose_value": 400,
+      "dose_unit": "mg",
+      "frequency": "twice daily",
+      "route": "Oral",
+      "indication": "Osteoarthritis pain"
+    },
+    "therapy_start_date": "2026-05-10",
+    "event_onset_date": "2026-05-21",
+    "coded_events": [
+      "Acute kidney injury"
+    ],
+    "seriousness": true,
+    "seriousness_criteria": [
+      "Medically Important"
+    ],
+    "outcome": "Recovering",
+    "narrative": "A 52-year-old female started ibuprofen 400 mg twice daily on 10 May 2026. The structured case captures acute kidney injury onset on 21 May 2026 (11 days to onset), whereas the lab referral note indicates acute creatinine elevation on 12 May 2026 (2 days to onset).",
+    "passages": [
+      {
+        "passage_id": "DEMO-003-P01",
+        "doc_name": "Structured Intake Abstract",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 1,
+        "text": "Ibuprofen 400 mg oral twice daily commenced 10 May 2026. Event coded as acute kidney injury with reported onset date entered as 21 May 2026.",
+        "ocr_confidence": 0.95
+      },
+      {
+        "passage_id": "DEMO-003-P02",
+        "doc_name": "Laboratory Referral Note",
+        "version": "v2",
+        "page": 1,
+        "paragraph": 1,
+        "text": "Acute kidney injury suspected after serum creatinine rose sharply on 12 May 2026, 2 days after starting ibuprofen 400 mg on 10 May 2026.",
+        "ocr_confidence": 0.91
+      }
+    ]
+  },
+  {
+    "case_id": "DEMO-004",
+    "title": "Lisinopril — Clean Control Case",
+    "is_synthetic": true,
+    "received_date": "2026-03-11",
+    "reporter": "Family Physician (HCP)",
+    "patient": {
+      "initials": "R.D.",
+      "age": 47,
+      "sex": "Male",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Lisinopril",
+      "dose_value": 10,
+      "dose_unit": "mg",
+      "frequency": "once daily",
+      "route": "Oral",
+      "indication": "Hypertension"
+    },
+    "therapy_start_date": "2026-03-01",
+    "event_onset_date": "2026-03-08",
+    "coded_events": [
+      "Cough"
+    ],
+    "seriousness": false,
+    "seriousness_criteria": [],
+    "outcome": "Recovered",
+    "narrative": "A 47-year-old male initiated lisinopril 10 mg once daily on 01 Mar 2026. Seven days later on 08 Mar 2026 he developed a dry persistent cough. The event was non-serious and resolved after switching antihypertensive therapy.",
+    "passages": [
+      {
+        "passage_id": "DEMO-004-P01",
+        "doc_name": "Primary Care Report",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 1,
+        "text": "Patient commenced lisinopril 10 mg once daily on 01 Mar 2026. Reported dry cough with onset on 08 Mar 2026, seven days after starting therapy.",
+        "ocr_confidence": 0.98
+      },
+      {
+        "passage_id": "DEMO-004-P02",
+        "doc_name": "Follow-up Confirmation",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 2,
+        "text": "Event assessed as non-serious cough. Lisinopril discontinued and patient fully recovered at outpatient follow-up.",
+        "ocr_confidence": 0.97
+      }
+    ]
+  }
+]
