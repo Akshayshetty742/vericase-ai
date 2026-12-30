@@ -16,6 +16,7 @@ frontend/.vite/
 .gitignore
 audit_log.jsonl
 backend/audit_log.jsonl
+data/users.json
 
 # OS / IDE
 .DS_Store

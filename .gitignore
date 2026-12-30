@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 venv/
 backend/audit_log.jsonl
+data/users.json
 
 # Node / Vite
 node_modules/

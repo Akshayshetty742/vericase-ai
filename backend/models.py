@@ -244,3 +244,28 @@ class MetricsResponse(BaseModel):
     verbatim_verification_rate: float
     counts_by_rule: dict[str, int]
     counts_by_severity: dict[str, int]
+
+
+class UserProfile(BaseModel):
+    user_id: str
+    name: str
+    email: str
+    role: str
+    created_at: str
+
+
+class RegisterRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(min_length=5, max_length=160)
+    password: str = Field(min_length=6, max_length=128)
+    role: str = Field(default="PV Reviewer", max_length=64)
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class AuthResponse(BaseModel):
+    token: str
+    user: UserProfile

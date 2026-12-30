@@ -8,28 +8,33 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .audit import AuditLogStore
+from .auth import UserStore, create_access_token, decode_access_token, public_user
 from .models import (
     AnalyzeResponse,
     AuditLogResponse,
+    AuthResponse,
     CaseSummary,
     DecisionRecord,
     DecisionRequest,
     DecisionResponse,
     FindingStatus,
     ICSRCase,
+    LoginRequest,
     MetricsResponse,
     PatientInfo,
+    RegisterRequest,
     ReviewStatus,
     SeverityLevel,
     SourcePassage,
     SuspectDrug,
     UploadCaseResponse,
+    UserProfile,
     VerificationSummary,
     VerifiedFinding,
 )
@@ -192,6 +197,7 @@ class VeriCaseState:
 def create_app(
     data_path: Path = DATA_PATH,
     audit_log_path: Optional[Path] = None,
+    users_path: Optional[Path] = None,
 ) -> FastAPI:
     app = FastAPI(
         title="VeriCase AI API",
@@ -216,8 +222,54 @@ def create_app(
     )
 
     audit_store = AuditLogStore(log_path=audit_log_path)
+    user_store = UserStore(users_path=users_path)
     state = VeriCaseState(data_path=data_path, audit_store=audit_store)
     app.state.vericase = state
+    app.state.users = user_store
+
+    def _get_optional_user(authorization: Optional[str]) -> Optional[dict]:
+        if not authorization:
+            return None
+        parts = authorization.strip().split(" ", 1)
+        if len(parts) != 2 or parts[0].lower() != "bearer":
+            return None
+        payload = decode_access_token(parts[1].strip())
+        if not payload:
+            return None
+        record = user_store.get_by_id(str(payload.get("sub", "")))
+        return public_user(record) if record else None
+
+    @app.post("/api/auth/register", response_model=AuthResponse, status_code=201)
+    def register(payload: RegisterRequest) -> AuthResponse:
+        email = payload.email.strip().lower()
+        if "@" not in email or "." not in email.split("@", 1)[-1]:
+            raise HTTPException(status_code=422, detail="Please enter a valid email address.")
+        try:
+            user = user_store.create_user(
+                name=payload.name,
+                email=email,
+                password=payload.password,
+                role=payload.role,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        token = create_access_token(user)
+        return AuthResponse(token=token, user=UserProfile(**user))
+
+    @app.post("/api/auth/login", response_model=AuthResponse)
+    def login(payload: LoginRequest) -> AuthResponse:
+        user = user_store.authenticate(payload.email, payload.password)
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid email or password.")
+        token = create_access_token(user)
+        return AuthResponse(token=token, user=UserProfile(**user))
+
+    @app.get("/api/auth/me", response_model=UserProfile)
+    def me(authorization: Optional[str] = Header(default=None)) -> UserProfile:
+        user = _get_optional_user(authorization)
+        if not user:
+            raise HTTPException(status_code=401, detail="Authentication required.")
+        return UserProfile(**user)
 
     @app.get("/api/health")
     def health() -> dict:
@@ -444,7 +496,11 @@ def create_app(
         )
 
     @app.post("/api/findings/{finding_id}/decision", response_model=DecisionResponse)
-    def record_decision(finding_id: str, payload: DecisionRequest) -> DecisionResponse:
+    def record_decision(
+        finding_id: str,
+        payload: DecisionRequest,
+        authorization: Optional[str] = Header(default=None),
+    ) -> DecisionResponse:
         finding = state.finding_index.get(finding_id)
         if finding is None:
             raise HTTPException(
@@ -467,10 +523,16 @@ def create_app(
 
         decided_at = datetime.now(timezone.utc).isoformat()
         new_status = DECISION_TO_STATUS[payload.decision]
+        auth_user = _get_optional_user(authorization)
+        reviewer_stamp = (
+            f"{auth_user['name']} ({auth_user['email']})"
+            if auth_user
+            else (payload.reviewer.strip() or "PV Reviewer (Demo)")
+        )
         record = DecisionRecord(
             decision=payload.decision,
             reason=trimmed_reason,
-            reviewer=payload.reviewer.strip() or "PV Reviewer (Demo)",
+            reviewer=reviewer_stamp,
             decided_at=decided_at,
         )
 

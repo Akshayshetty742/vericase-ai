@@ -13,7 +13,8 @@ from backend.verifier import verify_findings
 
 def _make_test_client(tmp_path: Path) -> TestClient:
     audit_path = tmp_path / "test_audit_log.jsonl"
-    app = create_app(data_path=DATA_PATH, audit_log_path=audit_path)
+    users_path = tmp_path / "test_users.json"
+    app = create_app(data_path=DATA_PATH, audit_log_path=audit_path, users_path=users_path)
     return TestClient(app)
 
 
@@ -333,3 +334,74 @@ def test_upload_txt_document_and_metrics_without_mutating_source(tmp_path: Path)
     # Confirm data/cases.json is still byte-for-byte unchanged
     after_hash = hashlib.sha256(DATA_PATH.read_bytes()).hexdigest()
     assert after_hash == before_hash
+
+
+def test_auth_demo_login_register_me_and_audit_stamping(tmp_path: Path) -> None:
+    client = _make_test_client(tmp_path)
+
+    # Unauthenticated /me -> 401
+    assert client.get("/api/auth/me").status_code == 401
+
+    # Seeded demo login works
+    demo_login = client.post(
+        "/api/auth/login",
+        json={"email": "reviewer@vericase.ai", "password": "demo-password-123"},
+    )
+    assert demo_login.status_code == 200
+    demo_data = demo_login.json()
+    assert demo_data["user"]["name"] == "Dr. Demo Reviewer"
+    assert demo_data["user"]["role"] == "PV Reviewer"
+    demo_token = demo_data["token"]
+
+    # Wrong password -> 401
+    bad_login = client.post(
+        "/api/auth/login",
+        json={"email": "reviewer@vericase.ai", "password": "wrong-password"},
+    )
+    assert bad_login.status_code == 401
+
+    # Register new user -> 201
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Dr. Ananya Rao",
+            "email": "ananya@vericase.ai",
+            "password": "secure-password-456",
+            "role": "Safety Physician",
+        },
+    )
+    assert reg.status_code == 201
+    reg_token = reg.json()["token"]
+
+    # Duplicate email -> 409
+    dup = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Duplicate User",
+            "email": "ananya@vericase.ai",
+            "password": "another-password",
+            "role": "PV Reviewer",
+        },
+    )
+    assert dup.status_code == 409
+
+    # /me returns authenticated profile
+    me_res = client.get("/api/auth/me", headers={"Authorization": f"Bearer {reg_token}"})
+    assert me_res.status_code == 200
+    assert me_res.json()["email"] == "ananya@vericase.ai"
+    assert me_res.json()["role"] == "Safety Physician"
+
+    # Authenticated decision stamps user's name + email into audit log
+    analyze_res = client.post("/api/cases/DEMO-001/analyze")
+    fid = analyze_res.json()["findings"][0]["finding_id"]
+    dec_res = client.post(
+        f"/api/findings/{fid}/decision",
+        headers={"Authorization": f"Bearer {demo_token}"},
+        json={"decision": "ACCEPT", "reason": "Confirmed discrepancy"},
+    )
+    assert dec_res.status_code == 200
+    assert dec_res.json()["decision_record"]["reviewer"] == "Dr. Demo Reviewer (reviewer@vericase.ai)"
+
+    audit_entries = client.get("/api/audit").json()["entries"]
+    decision_entry = next(e for e in audit_entries if e["event_type"] == "DECISION_RECORDED")
+    assert decision_entry["reviewer"] == "Dr. Demo Reviewer (reviewer@vericase.ai)"

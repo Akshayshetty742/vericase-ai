@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Play, Search, Sparkles, X } from 'lucide-react';
+import { LogOut, Play, Search, Sparkles, X } from 'lucide-react';
 
 const SEVERITY_BADGE = {
   HIGH: 'text-[#F43F5E] bg-rose-500/10 border-rose-500/25',
@@ -17,6 +17,8 @@ const ACTIVE_CARD_RING = {
 const FILTER_OPTIONS = ['ALL', 'HIGH', 'MEDIUM', 'CLEAN'];
 
 function QueueContent({
+  user,
+  onSignOut,
   cases,
   totalCasesCount,
   selectedCaseId,
@@ -246,8 +248,31 @@ function QueueContent({
         )}
       </nav>
 
-      <div className="px-4 py-3 border-t border-white/10 text-[11px] text-[#71717A] leading-relaxed shrink-0">
-        Zero write-back to source records. Human always decides.
+      <div className="px-4 py-3 border-t border-white/10 text-[11px] text-[#71717A] leading-relaxed shrink-0 space-y-2.5">
+        {isMobileDrawer && user && (
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+            <div className="min-w-0">
+              <div className="text-[12px] font-semibold text-[#FAFAFA] truncate">
+                {user.name}
+              </div>
+              <div className="text-[10.5px] text-[#71717A] truncate">
+                {user.email}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMobile?.();
+                onSignOut?.();
+              }}
+              className="h-8 px-2.5 shrink-0 inline-flex items-center gap-1 rounded-lg text-[11px] font-medium text-[#D4D4D8] bg-[#18181B] border border-white/10 hover:border-rose-500/40 hover:text-[#F43F5E]"
+            >
+              <LogOut className="w-3 h-3" />
+              Sign out
+            </button>
+          </div>
+        )}
+        <div>Zero write-back to source records. Human always decides.</div>
       </div>
     </div>
   );

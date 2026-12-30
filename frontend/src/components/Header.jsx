@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react';
 import {
   Activity,
+  LogOut,
   Menu,
   RefreshCw,
   ScrollText,
@@ -9,8 +10,11 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function Header({
+  user,
+  onSignOut,
   casesCount,
   auditCount,
   chainValid,
@@ -55,23 +59,29 @@ export default function Header({
           </span>
         </button>
 
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-glow-orange shrink-0">
-          <ShieldCheck className="w-4 h-4 text-white" strokeWidth={2.4} />
-        </div>
-
-        <div className="leading-tight min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-[14px] font-semibold tracking-tight text-[#FAFAFA] whitespace-nowrap">
-              VeriCase <span className="text-[#F97316]">AI</span>
-            </span>
-            <span className="hidden xl:inline-flex text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.06] text-[#A1A1AA] border border-white/10 whitespace-nowrap">
-              NEST 3.0 · PS-01
-            </span>
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition"
+          title="Back to VeriCase AI home"
+        >
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-glow-orange shrink-0">
+            <ShieldCheck className="w-4 h-4 text-white" strokeWidth={2.4} />
           </div>
-          <p className="hidden sm:block text-[10px] text-[#71717A] tracking-wide uppercase truncate">
-            Apex Squad · Clinical Command Center
-          </p>
-        </div>
+
+          <div className="leading-tight min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-[14px] font-semibold tracking-tight text-[#FAFAFA] whitespace-nowrap">
+                VeriCase <span className="text-[#F97316]">AI</span>
+              </span>
+              <span className="hidden 2xl:inline-flex text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.06] text-[#A1A1AA] border border-white/10 whitespace-nowrap">
+                NEST 3.0 · PS-01
+              </span>
+            </div>
+            <p className="hidden sm:block text-[10px] text-[#71717A] tracking-wide uppercase truncate">
+              Apex Squad · Command Center
+            </p>
+          </div>
+        </Link>
       </div>
 
       {/* Center: Live case search / quick-switcher pill (md+) */}
@@ -173,6 +183,27 @@ export default function Header({
             title={chainValid ? 'SHA-256 hash chain valid' : 'Hash chain warning'}
           />
         </button>
+
+        {user && (
+          <div className="hidden md:flex items-center gap-2 pl-2 ml-0.5 border-l border-white/10">
+            <div className="hidden xl:block text-right leading-tight">
+              <div className="text-[11.5px] font-semibold text-[#FAFAFA] max-w-[140px] truncate">
+                {user.name}
+              </div>
+              <div className="text-[10px] text-[#71717A] truncate">{user.role}</div>
+            </div>
+            <button
+              type="button"
+              onClick={onSignOut}
+              title={`Sign out (${user.email})`}
+              aria-label="Sign out"
+              className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-[12px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] bg-[#18181B] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/30 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Sign Out</span>
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );

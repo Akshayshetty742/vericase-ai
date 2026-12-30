@@ -1,9 +1,36 @@
 const API_BASE = '/api';
+export const TOKEN_STORAGE_KEY = 'vericase_token';
+
+export function getStoredToken() {
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredToken(token) {
+  try {
+    if (token) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage quota/privacy errors
+  }
+}
+
+function authHeaders() {
+  const token = getStoredToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
+      ...authHeaders(),
       ...(options.headers || {}),
     },
     ...options,
@@ -19,10 +46,30 @@ async function request(path, options = {}) {
     } catch {
       // ignore non-json error body
     }
-    throw new Error(message);
+    const err = new Error(message);
+    err.status = res.status;
+    throw err;
   }
 
   return res.json();
+}
+
+export function registerUser({ name, email, password, role }) {
+  return request('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ name, email, password, role }),
+  });
+}
+
+export function loginUser({ email, password }) {
+  return request('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export function fetchMe() {
+  return request('/auth/me');
 }
 
 export function fetchCases() {
@@ -54,6 +101,7 @@ export function fetchMetrics() {
 export async function uploadCaseDocument(formData) {
   const res = await fetch(`${API_BASE}/cases/upload`, {
     method: 'POST',
+    headers: authHeaders(),
     body: formData,
   });
 
