@@ -96,9 +96,9 @@ export default function TelemetryStrip({ open, cases, activeCase, auditData, met
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           className="overflow-hidden border-b border-white/10 bg-[#0D0D10] shrink-0"
         >
-          <div className="px-5 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="px-3.5 sm:px-5 py-3.5 grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* 1. Rule check breakdown */}
-            <div className="rounded-xl bg-[#111114] border border-white/10 p-3.5">
+            <div className="rounded-xl bg-[#111114] border border-white/10 p-3.5 min-w-0">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A1A1AA] inline-flex items-center gap-1.5">
                   <Activity className="w-3 h-3 text-[#F97316]" />
@@ -108,7 +108,7 @@ export default function TelemetryStrip({ open, cases, activeCase, auditData, met
                   {totalVerified} total
                 </span>
               </div>
-              <div className="h-[96px] w-full min-w-0">
+              <div className="h-[112px] sm:h-[96px] w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={ruleChartData} margin={{ top: 4, right: 2, left: -26, bottom: 0 }}>
                     <XAxis
@@ -136,7 +136,7 @@ export default function TelemetryStrip({ open, cases, activeCase, auditData, met
             </div>
 
             {/* 2. Active case passage OCR confidence */}
-            <div className="rounded-xl bg-[#111114] border border-white/10 p-3.5">
+            <div className="rounded-xl bg-[#111114] border border-white/10 p-3.5 min-w-0">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
                   OCR Confidence · {activeCase?.case_id || '—'}
@@ -145,7 +145,7 @@ export default function TelemetryStrip({ open, cases, activeCase, auditData, met
                   Threshold 80%
                 </span>
               </div>
-              <div className="h-[96px] w-full min-w-0">
+              <div className="h-[112px] sm:h-[96px] w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={ocrChartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                     <XAxis
@@ -172,7 +172,7 @@ export default function TelemetryStrip({ open, cases, activeCase, auditData, met
             </div>
 
             {/* 3. Real-time Audit Chain Integrity */}
-            <div className="rounded-xl bg-[#111114] border border-white/10 p-3.5 flex items-center gap-4">
+            <div className="rounded-xl bg-[#111114] border border-white/10 p-3.5 flex items-center gap-4 min-w-0">
               <div className="w-[88px] h-[88px] shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>

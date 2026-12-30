@@ -30,7 +30,7 @@ export default function AuditDrawer({ open, onClose, auditData, cases }) {
         onClick={onClose}
       />
 
-      <aside className="relative z-10 w-full max-w-2xl bg-[#111114] h-full border-l border-white/10 flex flex-col">
+      <aside className="relative z-10 w-full sm:max-w-2xl bg-[#111114] h-full border-l border-white/10 flex flex-col">
         {/* Header */}
         <div className="h-14 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">

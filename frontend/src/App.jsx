@@ -47,6 +47,7 @@ export default function App() {
   const [auditOpen, setAuditOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [telemetryOpen, setTelemetryOpen] = useState(false);
+  const [mobileQueueOpen, setMobileQueueOpen] = useState(false);
   const [mobileSourceOpen, setMobileSourceOpen] = useState(false);
   const [reverifyKey, setReverifyKey] = useState(0);
   const [isScanning, setIsScanning] = useState(false);
@@ -167,6 +168,7 @@ export default function App() {
         setDismissTarget(null);
         setAuditOpen(false);
         setUploadOpen(false);
+        setMobileQueueOpen(false);
         setMobileSourceOpen(false);
       }
     };
@@ -283,10 +285,12 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#09090B] text-[#FAFAFA]">
+    <div className="min-h-screen overflow-x-hidden lg:h-screen lg:overflow-hidden flex flex-col bg-[#09090B] text-[#FAFAFA]">
       <Header
+        casesCount={cases.length}
         auditCount={auditData.total_entries}
         chainValid={auditData.chain_valid}
+        onOpenMobileQueue={() => setMobileQueueOpen(true)}
         onOpenAudit={() => setAuditOpen(true)}
         onOpenUpload={() => setUploadOpen(true)}
         onToggleTelemetry={() => setTelemetryOpen((prev) => !prev)}
@@ -317,7 +321,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-[#18181B]/95 backdrop-blur-md text-[#FAFAFA] text-[12.5px] font-medium pl-3.5 pr-2 py-2.5 rounded-full border border-white/15 shadow-2xl inline-flex items-center gap-2.5 max-w-[92vw]"
+          className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-[#18181B]/95 backdrop-blur-md text-[#FAFAFA] text-[12px] sm:text-[12.5px] font-medium pl-3.5 pr-2 py-2.5 rounded-full border border-white/15 shadow-2xl inline-flex items-center gap-2.5 max-w-[calc(100vw-2rem)]"
         >
           <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" />
           <span className="truncate">{toast}</span>
@@ -333,7 +337,7 @@ export default function App() {
       )}
 
       <div className="flex-1 flex flex-col lg:flex-row min-h-0">
-        {/* Left Case Rail (280px) */}
+        {/* Left Case Rail (desktop fixed 280px, mobile/tablet slide-over drawer) */}
         <CaseSidebar
           cases={filteredCases}
           totalCasesCount={cases.length}
@@ -342,8 +346,11 @@ export default function App() {
           onAnalyzeAll={handleAnalyzeAll}
           analyzingAll={analyzingAll}
           searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
           severityFilter={severityFilter}
           onFilterChange={setSeverityFilter}
+          mobileOpen={mobileQueueOpen}
+          onCloseMobile={() => setMobileQueueOpen(false)}
         />
 
         {/* Center Main Workspace + Right Docked Source Inspector */}
@@ -357,8 +364,8 @@ export default function App() {
           </main>
         ) : (
           <div className="flex-1 flex min-w-0 min-h-0">
-            {/* Scrollable main workspace */}
-            <main className="flex-1 overflow-y-auto p-5 lg:p-6 pb-12 min-w-0">
+            {/* Scrollable main workspace (natural scroll on mobile/tablet) */}
+            <main className="flex-1 lg:overflow-y-auto p-3.5 sm:p-5 lg:p-6 pb-16 sm:pb-12 min-w-0">
               <div className="max-w-4xl mx-auto space-y-5">
                 <CaseSummaryBar
                   caseItem={selectedCase}
@@ -479,7 +486,7 @@ export default function App() {
                         }
                         onFocusPassage={(passageId) => {
                           setManualPassageId(passageId);
-                          if (window.innerWidth < 1024) {
+                          if (window.innerWidth < 1280) {
                             setMobileSourceOpen(true);
                           }
                         }}

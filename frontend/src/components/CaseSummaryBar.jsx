@@ -69,7 +69,7 @@ export default function CaseSummaryBar({
             )}
           </div>
 
-          <h1 className="mt-2.5 text-[20px] font-semibold tracking-tight text-[#FAFAFA] leading-snug">
+          <h1 className="mt-2.5 text-xl sm:text-2xl font-semibold tracking-tight text-[#FAFAFA] leading-snug break-words">
             {caseItem.title}
           </h1>
 
@@ -109,7 +109,7 @@ export default function CaseSummaryBar({
             <button
               type="button"
               onClick={onOpenMobileSources}
-              className="lg:hidden h-9 px-3.5 inline-flex items-center gap-1.5 rounded-lg text-[12px] font-medium text-[#FAFAFA] bg-[#18181B] hover:bg-[#222227] border border-white/10 transition"
+              className="xl:hidden h-9 px-3.5 inline-flex items-center gap-1.5 rounded-lg text-[12px] font-medium text-[#FAFAFA] bg-[#18181B] hover:bg-[#222227] border border-white/10 transition"
             >
               <FileText className="w-3.5 h-3.5 text-[#F97316]" />
               Sources ({caseItem.passages.length})
@@ -117,12 +117,12 @@ export default function CaseSummaryBar({
           </div>
         </div>
 
-        {/* Compact live 3D Verification Orb in hero banner */}
+        {/* Compact live 3D Verification Orb in hero banner (md+) */}
         {!graphExpanded && (
           <div
             onClick={() => setGraphExpanded(true)}
             title="Click to expand interactive 3D Evidence Graph"
-            className="hidden sm:flex flex-col items-center justify-center w-[132px] h-[116px] shrink-0 rounded-xl bg-[#09090B]/70 border border-white/10 hover:border-[#F97316]/45 transition cursor-pointer relative overflow-hidden"
+            className="hidden md:flex flex-col items-center justify-center w-[132px] h-[116px] shrink-0 rounded-xl bg-[#09090B]/70 border border-white/10 hover:border-[#F97316]/45 transition cursor-pointer relative overflow-hidden"
           >
             <VerificationCore3D
               caseItem={caseItem}
@@ -146,8 +146,8 @@ export default function CaseSummaryBar({
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden relative z-10"
           >
-            <div className="rounded-xl bg-[#09090B] border border-white/10 p-4 flex flex-col md:flex-row items-center gap-4">
-              <div className="w-full md:flex-1 h-[240px] rounded-lg overflow-hidden">
+            <div className="rounded-xl bg-[#09090B] border border-white/10 p-3.5 sm:p-4 flex flex-col md:flex-row items-center gap-4">
+              <div className="w-full md:flex-1 h-[200px] sm:h-[240px] rounded-lg overflow-hidden">
                 <VerificationCore3D
                   caseItem={caseItem}
                   activeFindingId={activeFindingId}
@@ -201,16 +201,16 @@ export default function CaseSummaryBar({
         )}
       </AnimatePresence>
 
-      {/* 4-metric KPI row with 3D mouse-reactive tilt & spotlight border glow */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 relative z-10">
+      {/* 4-metric KPI row: 2-col mobile, 4-col desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 relative z-10">
         <TiltCard
           glowColor={glowBySeverity}
-          className="rounded-xl bg-[#18181B]/80 backdrop-blur-sm border border-white/10 px-3.5 py-3"
+          className="rounded-xl bg-[#18181B]/80 backdrop-blur-sm border border-white/10 px-3 py-2.5 sm:px-3.5 sm:py-3"
         >
           <div className="text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
             Patient
           </div>
-          <div className="mt-1 text-[13.5px] font-semibold text-[#FAFAFA] tabular-nums">
+          <div className="mt-1 text-[12.5px] sm:text-[13.5px] font-semibold text-[#FAFAFA] tabular-nums break-words">
             {caseItem.patient.initials} · {caseItem.patient.age}y {caseItem.patient.sex}
           </div>
           <div className="text-[11px] text-[#A1A1AA] mt-0.5">
@@ -220,48 +220,47 @@ export default function CaseSummaryBar({
 
         <TiltCard
           glowColor={glowBySeverity}
-          className="rounded-xl bg-[#18181B]/80 backdrop-blur-sm border border-white/10 px-3.5 py-3"
+          className="rounded-xl bg-[#18181B]/80 backdrop-blur-sm border border-white/10 px-3 py-2.5 sm:px-3.5 sm:py-3"
         >
           <div className="text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
             Suspect Drug
           </div>
-          <div className="mt-1 text-[13.5px] font-semibold text-[#FAFAFA]">
+          <div className="mt-1 text-[12.5px] sm:text-[13.5px] font-semibold text-[#FAFAFA] break-words">
             {caseItem.suspect_drug.name}{' '}
-            <span className="font-mono text-[#F97316] tabular-nums">
+            <span className="font-mono text-[#F97316] tabular-nums whitespace-nowrap">
               {caseItem.suspect_drug.dose_value} {caseItem.suspect_drug.dose_unit}
             </span>
           </div>
-          <div className="text-[11px] text-[#A1A1AA] mt-0.5">
+          <div className="text-[11px] text-[#A1A1AA] mt-0.5 break-words">
             {caseItem.suspect_drug.route} · {caseItem.suspect_drug.frequency}
           </div>
         </TiltCard>
 
         <TiltCard
           glowColor={glowBySeverity}
-          className="rounded-xl bg-[#18181B]/80 backdrop-blur-sm border border-white/10 px-3.5 py-3"
+          className="rounded-xl bg-[#18181B]/80 backdrop-blur-sm border border-white/10 px-3 py-2.5 sm:px-3.5 sm:py-3"
         >
           <div className="text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
             Timeline / TTO
           </div>
-          {/* Cleanly wrapped dates — never truncated */}
-          <div className="mt-1 font-mono text-[12px] font-semibold text-[#FAFAFA] tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
+          <div className="mt-1 font-mono text-[11px] sm:text-[12px] font-semibold text-[#FAFAFA] tabular-nums flex flex-wrap items-center gap-x-1 gap-y-0.5 leading-snug">
             <span className="whitespace-nowrap">{caseItem.therapy_start_date}</span>
             <span className="text-[#F97316]">→</span>
             <span className="whitespace-nowrap">{caseItem.event_onset_date}</span>
           </div>
           <div className="text-[11px] text-[#A1A1AA] mt-1 tabular-nums">
-            Structured onset: <span className="text-[#FAFAFA] font-medium">{caseItem.time_to_onset_days} days</span>
+            Onset: <span className="text-[#FAFAFA] font-medium">{caseItem.time_to_onset_days} days</span>
           </div>
         </TiltCard>
 
         <TiltCard
           glowColor={glowBySeverity}
-          className="rounded-xl bg-[#18181B]/80 backdrop-blur-sm border border-white/10 px-3.5 py-3"
+          className="rounded-xl bg-[#18181B]/80 backdrop-blur-sm border border-white/10 px-3 py-2.5 sm:px-3.5 sm:py-3"
         >
           <div className="text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
             Coded Events · Outcome
           </div>
-          <div className="mt-1 text-[13.5px] font-semibold text-[#FAFAFA] leading-snug">
+          <div className="mt-1 text-[12.5px] sm:text-[13.5px] font-semibold text-[#FAFAFA] leading-snug break-words">
             {caseItem.coded_events.join(', ')}
           </div>
           <div className="text-[11px] text-[#A1A1AA] mt-0.5">

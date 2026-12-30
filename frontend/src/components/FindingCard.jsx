@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Check, AlertTriangle, FileSearch, ShieldCheck } from 'lucide-react';
 import TiltCard from './TiltCard';
 
 const containerVariants = {
@@ -197,15 +197,25 @@ export default function FindingCard({
               </div>
 
               {/* Highlighted evidence quote block with vertical orange accent bar */}
-              <blockquote className="rounded-r-lg border-l-[3px] border-[#F97316] bg-orange-500/[0.07] px-4 py-3 text-[13.5px] leading-relaxed text-[#FAFAFA]">
+              <blockquote className="rounded-r-lg border-l-[3px] border-[#F97316] bg-orange-500/[0.07] px-3.5 sm:px-4 py-3 text-[13px] sm:text-[13.5px] leading-relaxed text-[#FAFAFA] break-words">
                 &ldquo;{finding.evidence.quote}&rdquo;
               </blockquote>
+
+              {/* Prominent mobile/tablet evidence button (<xl where docked panel is hidden) */}
+              <button
+                type="button"
+                onClick={() => onFocusPassage(finding.evidence.passage_id, finding.evidence.quote)}
+                className="xl:hidden w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg text-[12.5px] font-semibold text-[#F97316] bg-orange-500/10 hover:bg-orange-500/15 border border-orange-500/35 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50"
+              >
+                <FileSearch className="w-4 h-4" />
+                View Cited Evidence ({finding.evidence.passage_id})
+              </button>
             </div>
           </TiltCard>
         </motion.div>
 
-        {/* 4 & 5 side by side on wide screens */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+        {/* 4 & 5 stack vertically on mobile, 2-col on md+ */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <motion.article
             variants={cardVariants}
             className="rounded-xl bg-[#18181B] border border-white/10 p-4"
@@ -251,21 +261,21 @@ export default function FindingCard({
         </div>
       )}
 
-      {/* Prominent Dark-Mode Decision Bar */}
-      <div className="rounded-xl bg-[#111114] border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      {/* Prominent Dark-Mode Decision Bar — stacks cleanly on mobile with 44px tap targets */}
+      <div className="rounded-xl bg-[#111114] border border-white/10 p-3.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <span className="text-[11.5px] text-[#71717A]">
           Human-in-the-loop required · Source records stay unmodified
         </span>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             disabled={busy || isRequested}
             onClick={() => onRequestSource(finding)}
-            className={`h-9 px-3.5 inline-flex items-center gap-1.5 rounded-lg text-[12px] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50 ${
+            className={`w-full sm:w-auto min-h-[44px] sm:min-h-[36px] px-3.5 inline-flex items-center justify-center gap-1.5 rounded-lg text-[12.5px] sm:text-[12px] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50 ${
               isRequested
                 ? 'bg-sky-500/15 text-[#38BDF8] border border-sky-500/30 cursor-default'
-                : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.06] border border-transparent disabled:opacity-50'
+                : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.06] border border-white/10 sm:border-transparent disabled:opacity-50'
             }`}
           >
             {isRequested ? (
@@ -282,7 +292,7 @@ export default function FindingCard({
             type="button"
             disabled={busy || isDismissed}
             onClick={() => onOpenDismiss(finding)}
-            className={`h-9 px-3.5 inline-flex items-center gap-1.5 rounded-lg text-[12px] font-medium border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50 ${
+            className={`w-full sm:w-auto min-h-[44px] sm:min-h-[36px] px-3.5 inline-flex items-center justify-center gap-1.5 rounded-lg text-[12.5px] sm:text-[12px] font-medium border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50 ${
               isDismissed
                 ? 'bg-white/[0.08] text-[#D4D4D8] border-white/20 cursor-default'
                 : 'text-[#FAFAFA] bg-[#18181B] hover:bg-[#222227] border-white/15 hover:border-white/25 disabled:opacity-50'
@@ -302,7 +312,7 @@ export default function FindingCard({
             type="button"
             disabled={busy || isAccepted}
             onClick={() => onAccept(finding)}
-            className={`h-9 px-4 inline-flex items-center gap-1.5 rounded-lg text-[12px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${
+            className={`w-full sm:w-auto min-h-[44px] sm:min-h-[36px] px-4 inline-flex items-center justify-center gap-1.5 rounded-lg text-[12.5px] sm:text-[12px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${
               isAccepted
                 ? 'bg-emerald-500/15 text-[#10B981] border border-emerald-500/35 cursor-default'
                 : 'bg-[#10B981] hover:bg-emerald-400 text-[#09090B] shadow-glow-emerald disabled:opacity-50'

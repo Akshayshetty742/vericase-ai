@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
-import { Play, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Play, Search, Sparkles, X } from 'lucide-react';
 
 const SEVERITY_BADGE = {
   HIGH: 'text-[#F43F5E] bg-rose-500/10 border-rose-500/25',
@@ -16,7 +16,7 @@ const ACTIVE_CARD_RING = {
 
 const FILTER_OPTIONS = ['ALL', 'HIGH', 'MEDIUM', 'CLEAN'];
 
-export default function CaseSidebar({
+function QueueContent({
   cases,
   totalCasesCount,
   selectedCaseId,
@@ -24,15 +24,18 @@ export default function CaseSidebar({
   onAnalyzeAll,
   analyzingAll,
   searchQuery,
+  onSearchChange,
   severityFilter,
   onFilterChange,
+  onCloseMobile,
+  isMobileDrawer = false,
 }) {
   const checkedCount = cases.filter((c) => c.analyzed).length;
 
   return (
-    <aside className="w-full lg:w-[280px] bg-[#111114] border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col shrink-0">
+    <div className="flex flex-col h-full min-h-0">
       <div className="p-4 border-b border-white/10 space-y-3 shrink-0">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
               Case Queue
@@ -43,22 +46,59 @@ export default function CaseSidebar({
                 : `${checkedCount} of ${totalCasesCount} verified`}
             </p>
           </div>
-          <span className="font-mono text-[10px] text-[#71717A] bg-white/[0.04] border border-white/10 rounded px-1.5 py-0.5">
-            S1–S10
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[10px] text-[#71717A] bg-white/[0.04] border border-white/10 rounded px-1.5 py-0.5">
+              S1–S10
+            </span>
+            {isMobileDrawer && (
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Close case queue"
+                className="p-1.5 text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.08] rounded-lg transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Search input inside drawer on narrow screens (<md) */}
+        {isMobileDrawer && (
+          <div className="relative md:hidden">
+            <Search className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange?.(e.target.value)}
+              placeholder="Search cases, drugs, events…"
+              className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#09090B] border border-white/10 text-[12.5px] text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#F97316]/70"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange?.('')}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#71717A] hover:text-[#FAFAFA]"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Compact severity filter bar */}
         <div className="grid grid-cols-4 gap-1 bg-[#09090B]/70 border border-white/10 p-1 rounded-lg">
           {FILTER_OPTIONS.map((opt) => {
             const active = severityFilter === opt;
-            const label = opt === 'ALL' ? 'All' : opt === 'HIGH' ? 'High' : opt === 'MEDIUM' ? 'Med' : 'Clean';
+            const label =
+              opt === 'ALL' ? 'All' : opt === 'HIGH' ? 'High' : opt === 'MEDIUM' ? 'Med' : 'Clean';
             return (
               <button
                 key={opt}
                 type="button"
                 onClick={() => onFilterChange(opt)}
-                className={`h-6 rounded-md text-[10.5px] font-semibold transition focus:outline-none ${
+                className={`h-7 sm:h-6 rounded-md text-[10.5px] font-semibold transition focus:outline-none ${
                   active
                     ? 'bg-[#18181B] text-[#FAFAFA] border border-white/15'
                     : 'text-[#71717A] hover:text-[#D4D4D8] border border-transparent'
@@ -72,9 +112,12 @@ export default function CaseSidebar({
 
         <button
           type="button"
-          onClick={onAnalyzeAll}
+          onClick={() => {
+            onAnalyzeAll();
+            if (isMobileDrawer) onCloseMobile?.();
+          }}
           disabled={analyzingAll}
-          className="w-full h-9 inline-flex items-center justify-center gap-2 rounded-lg text-[12px] font-semibold text-white bg-[#F97316] hover:bg-[#EA580C] shadow-glow-orange transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/60"
+          className="w-full h-10 lg:h-9 inline-flex items-center justify-center gap-2 rounded-lg text-[12px] font-semibold text-white bg-[#F97316] hover:bg-[#EA580C] shadow-glow-orange transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/60"
         >
           {analyzingAll ? (
             <>
@@ -90,10 +133,10 @@ export default function CaseSidebar({
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto p-3 space-y-2.5">
+      <nav className="flex-1 overflow-y-auto p-3 space-y-2.5 pb-6">
         {cases.length === 0 ? (
           <div className="py-10 px-3 text-center text-[12px] text-[#71717A]">
-            No cases match &ldquo;{searchQuery}&rdquo;
+            No cases match current filter
           </div>
         ) : (
           cases.map((c) => {
@@ -109,14 +152,20 @@ export default function CaseSidebar({
               <button
                 key={c.case_id}
                 type="button"
-                onClick={() => onSelectCase(c.case_id)}
+                onClick={() => {
+                  onSelectCase(c.case_id);
+                  if (isMobileDrawer) onCloseMobile?.();
+                }}
                 className="relative w-full text-left p-3.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50 group"
               >
-                {/* Shared-element Framer Motion active highlight frame */}
-                {isSelected ? (
+                {isSelected && !isMobileDrawer ? (
                   <motion.span
                     layoutId="activeCaseGlow"
                     transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                    className={`absolute inset-0 rounded-xl bg-[#18181B] border pointer-events-none ${activeClass}`}
+                  />
+                ) : isSelected && isMobileDrawer ? (
+                  <span
                     className={`absolute inset-0 rounded-xl bg-[#18181B] border pointer-events-none ${activeClass}`}
                   />
                 ) : (
@@ -155,7 +204,6 @@ export default function CaseSidebar({
                     )}
                   </div>
 
-                  {/* Drug + dose headline */}
                   <div className="mt-2 text-[14px] font-semibold text-[#FAFAFA] leading-snug">
                     {c.suspect_drug.name}{' '}
                     <span className="font-mono text-[12.5px] font-medium text-[#A1A1AA] tabular-nums">
@@ -198,9 +246,47 @@ export default function CaseSidebar({
         )}
       </nav>
 
-      <div className="hidden lg:block px-4 py-3 border-t border-white/10 text-[11px] text-[#71717A] leading-relaxed">
-        Zero write-back to source records. Every discrepancy requires explicit human sign-off.
+      <div className="px-4 py-3 border-t border-white/10 text-[11px] text-[#71717A] leading-relaxed shrink-0">
+        Zero write-back to source records. Human always decides.
       </div>
-    </aside>
+    </div>
+  );
+}
+
+export default function CaseSidebar(props) {
+  const { mobileOpen, onCloseMobile } = props;
+
+  return (
+    <>
+      {/* Desktop fixed 280px left rail (lg+) */}
+      <aside className="hidden lg:flex lg:w-[280px] bg-[#111114] border-r border-white/10 flex-col shrink-0 min-h-0">
+        <QueueContent {...props} isMobileDrawer={false} />
+      </aside>
+
+      {/* Mobile / Tablet slide-over drawer (<lg) */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={onCloseMobile}
+              className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+              className="relative z-10 w-[86vw] max-w-[300px] h-full bg-[#111114] border-r border-white/10 shadow-2xl"
+            >
+              <QueueContent {...props} isMobileDrawer />
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

@@ -30,12 +30,12 @@ export default function SourceViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-[#111114] w-full max-w-2xl max-h-[85vh] rounded-xl border border-white/10 shadow-2xl flex flex-col overflow-hidden">
+      <div className="bg-[#111114] w-full h-full sm:h-auto sm:max-w-2xl sm:max-h-[85vh] rounded-none sm:rounded-xl border-0 sm:border border-white/10 shadow-2xl flex flex-col overflow-hidden">
         <div className="h-14 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <FileText className="w-4 h-4 text-[#F97316]" />

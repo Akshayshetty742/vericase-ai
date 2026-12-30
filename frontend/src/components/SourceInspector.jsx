@@ -42,7 +42,7 @@ export default function SourceInspector({
   if (!caseItem) return null;
 
   return (
-    <aside className="relative hidden lg:flex lg:w-[380px] flex-col bg-[#111114] border-l border-white/10 shrink-0 min-h-0 overflow-hidden">
+    <aside className="relative hidden xl:flex xl:w-[380px] flex-col bg-[#111114] border-l border-white/10 shrink-0 min-h-0 overflow-hidden">
       {/* Subtle verification scanline sweep */}
       <AnimatePresence>
         {isScanning && (

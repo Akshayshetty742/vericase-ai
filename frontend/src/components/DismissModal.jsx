@@ -32,12 +32,12 @@ export default function DismissModal({ finding, onClose, onConfirm, busy }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-[#18181B] w-full max-w-lg rounded-xl border border-white/10 shadow-2xl overflow-hidden">
+      <div className="bg-[#18181B] w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-white/10 shadow-2xl">
         <div className="px-5 py-4 border-b border-white/10 bg-[#111114] flex items-center justify-between">
           <div>
             <h3 className="text-[14px] font-semibold text-[#FAFAFA]">
@@ -130,18 +130,18 @@ export default function DismissModal({ finding, onClose, onConfirm, busy }) {
             </div>
           </div>
 
-          <div className="px-5 py-3.5 bg-[#111114] border-t border-white/10 flex items-center justify-end gap-2">
+          <div className="px-4 sm:px-5 py-3.5 bg-[#111114] border-t border-white/10 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-3.5 text-[12px] font-medium text-[#D4D4D8] hover:text-[#FAFAFA] bg-[#18181B] hover:bg-[#222227] border border-white/10 rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[36px] px-3.5 text-[12px] font-medium text-[#D4D4D8] hover:text-[#FAFAFA] bg-[#18181B] hover:bg-[#222227] border border-white/10 rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="h-9 px-4 text-[12px] font-semibold text-white bg-[#F43F5E] hover:bg-rose-500 rounded-lg shadow-glow-rose transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[36px] px-4 text-[12px] font-semibold text-white bg-[#F43F5E] hover:bg-rose-500 rounded-lg shadow-glow-rose transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
             >
               {busy ? 'Recording…' : 'Confirm Dismissal'}
             </button>
