@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,6 +10,8 @@ from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .audit import AuditLogStore
 from .models import (
@@ -104,7 +107,9 @@ def _chunk_text_to_passages(
         )
     return passages
 
-DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "cases.json"
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_PATH = BASE_DIR / "data" / "cases.json"
+FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
 
 DECISION_TO_STATUS: dict[str, FindingStatus] = {
     "ACCEPT": "ACCEPTED",
@@ -194,15 +199,18 @@ def create_app(
         version=RULE_VERSION,
     )
 
+    raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
+    if raw_origins == "*":
+        allowed_origins = ["*"]
+        allow_credentials = False
+    else:
+        allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+        allow_credentials = True
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:4173",
-            "http://127.0.0.1:4173",
-        ],
-        allow_credentials=True,
+        allow_origins=allowed_origins,
+        allow_credentials=allow_credentials,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -509,6 +517,27 @@ def create_app(
             chain_valid=state.audit.verify_chain(),
             entries=entries,
         )
+
+    # Serve built React/Vite SPA when frontend/dist exists (single-server deployment)
+    if FRONTEND_DIST.exists():
+        assets_dir = FRONTEND_DIST / "assets"
+        if assets_dir.exists():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+        dist_root = FRONTEND_DIST.resolve()
+        index_html = FRONTEND_DIST / "index.html"
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa(full_path: str):
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="API route not found.")
+
+            if full_path:
+                candidate = (dist_root / full_path).resolve()
+                if dist_root in candidate.parents and candidate.is_file():
+                    return FileResponse(str(candidate))
+
+            return FileResponse(str(index_html))
 
     return app
 
