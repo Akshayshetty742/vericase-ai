@@ -46,3 +46,29 @@ export function fetchAuditLog(caseId = '') {
   const query = caseId ? `?case_id=${encodeURIComponent(caseId)}` : '';
   return request(`/audit${query}`);
 }
+
+export function fetchMetrics() {
+  return request('/metrics');
+}
+
+export async function uploadCaseDocument(formData) {
+  const res = await fetch(`${API_BASE}/cases/upload`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!res.ok) {
+    let message = `Upload failed (${res.status})`;
+    try {
+      const data = await res.json();
+      if (data?.detail) {
+        message = typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail);
+      }
+    } catch {
+      // ignore non-json error body
+    }
+    throw new Error(message);
+  }
+
+  return res.json();
+}

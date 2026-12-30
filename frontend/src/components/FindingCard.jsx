@@ -1,279 +1,324 @@
-import {
-  CheckCircle2,
-  XCircle,
-  FileSearch,
-  AlertTriangle,
-  Quote,
-  HelpCircle,
-  ClipboardCheck,
-  SearchCheck,
-  ShieldCheck,
-  Eye,
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check, AlertTriangle, ShieldCheck } from 'lucide-react';
+import TiltCard from './TiltCard';
 
-const SEVERITY_STYLE = {
-  HIGH: {
-    border: 'border-l-red-600',
-    badge: 'bg-red-100 text-red-800 border-red-200',
-  },
-  MEDIUM: {
-    border: 'border-l-amber-500',
-    badge: 'bg-amber-100 text-amber-800 border-amber-200',
-  },
-  LOW: {
-    border: 'border-l-sky-500',
-    badge: 'bg-sky-100 text-sky-800 border-sky-200',
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.055, delayChildren: 0.02 },
   },
 };
 
-const STATUS_STYLE = {
-  OPEN: 'bg-slate-100 text-slate-700 border-slate-200',
-  ACCEPTED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-  DISMISSED: 'bg-slate-200 text-slate-700 border-slate-300',
-  SOURCE_REQUESTED: 'bg-blue-100 text-blue-800 border-blue-200',
+const cardVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 320, damping: 28 },
+  },
 };
 
-const STATUS_LABEL = {
-  OPEN: 'Open',
-  ACCEPTED: 'Accepted — Will Correct',
-  DISMISSED: 'Dismissed',
-  SOURCE_REQUESTED: 'Source Requested',
+const SEVERITY_BADGE = {
+  HIGH: 'text-[#F43F5E] bg-rose-500/10 border-rose-500/30',
+  MEDIUM: 'text-[#F59E0B] bg-amber-500/10 border-amber-500/30',
+  LOW: 'text-[#38BDF8] bg-sky-500/10 border-sky-500/30',
+};
+
+const DECISION_BANNER_STYLE = {
+  ACCEPTED: {
+    label: 'Accepted · will correct',
+    dot: 'bg-[#10B981]',
+    container: 'bg-emerald-500/[0.08] border-emerald-500/30 text-emerald-100',
+  },
+  DISMISSED: {
+    label: 'Dismissed with rationale',
+    dot: 'bg-zinc-400',
+    container: 'bg-white/[0.04] border-white/15 text-[#FAFAFA]',
+  },
+  SOURCE_REQUESTED: {
+    label: 'Source verification requested',
+    dot: 'bg-[#38BDF8]',
+    container: 'bg-sky-500/[0.08] border-sky-500/30 text-sky-100',
+  },
 };
 
 export default function FindingCard({
   finding,
+  reverifyKey = 0,
   onAccept,
   onOpenDismiss,
   onRequestSource,
-  onInspectPassage,
+  onFocusPassage,
   busy,
 }) {
-  const sev = SEVERITY_STYLE[finding.severity] || SEVERITY_STYLE.MEDIUM;
   const ocrPct = Math.round(finding.evidence.ocr_confidence * 100);
   const lowOcr = finding.evidence.ocr_confidence < 0.8;
+  const isAccepted = finding.status === 'ACCEPTED';
+  const isDismissed = finding.status === 'DISMISSED';
+  const isRequested = finding.status === 'SOURCE_REQUESTED';
+  const bannerStyle = DECISION_BANNER_STYLE[finding.status];
 
   return (
-    <article
-      className={`bg-white border border-slate-200 border-l-4 ${sev.border} rounded-xl shadow-sm overflow-hidden`}
-    >
-      {/* Card Header */}
-      <div className="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center flex-wrap gap-2">
-          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-navy-900 text-white">
+    <div className="space-y-3.5">
+      {/* Finding header bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-white/[0.08] text-[#FAFAFA] border border-white/10">
             {finding.rule_id}
           </span>
-          <h3 className="text-sm font-bold text-navy-900">{finding.rule_name}</h3>
+          <h2 className="text-[14px] font-semibold text-[#FAFAFA]">
+            {finding.rule_name}
+          </h2>
           <span
-            className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded border ${sev.badge}`}
+            className={`text-[10.5px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full border ${
+              SEVERITY_BADGE[finding.severity] || SEVERITY_BADGE.MEDIUM
+            }`}
           >
-            <AlertTriangle className="w-3 h-3" />
             {finding.severity}
           </span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span className="inline-flex items-center gap-1 text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-[#10B981] border border-emerald-500/20">
             <ShieldCheck className="w-3 h-3" />
             Verbatim Verified
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] text-slate-400">v{finding.rule_version}</span>
-          <span
-            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${STATUS_STYLE[finding.status]}`}
-          >
-            {STATUS_LABEL[finding.status]}
-          </span>
-        </div>
+        <span className="font-mono text-[11px] text-[#71717A]">
+          {finding.finding_id} · v{finding.rule_version}
+        </span>
       </div>
 
-      {/* Comparison Strip */}
-      {finding.comparison && Object.keys(finding.comparison).length > 0 && (
-        <div className="px-5 py-2.5 bg-white border-b border-slate-100 flex flex-wrap gap-4">
-          {Object.entries(finding.comparison).map(([label, value]) => (
-            <div key={label} className="text-xs">
-              <span className="text-slate-500 font-medium">{label}: </span>
-              <span className="font-mono font-semibold text-navy-900">{value}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Exact 5-Part Finding Card Body */}
-      <div className="p-5 space-y-4">
-        {/* Part 1 */}
-        <div className="flex gap-3">
-          <span className="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-            1
-          </span>
-          <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
-              <SearchCheck className="w-3.5 h-3.5 text-accent-500" />
-              What was found
-            </h4>
-            <p className="text-sm text-slate-800 leading-relaxed mt-1">
-              {finding.what_was_found}
-            </p>
+      {/* Stacked Dark 5-Part Review Cards with staggered spring entrance */}
+      <motion.div
+        key={`${finding.finding_id}-${reverifyKey}`}
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="space-y-3"
+      >
+        {/* 1. What was found */}
+        <motion.article
+          variants={cardVariants}
+          className="rounded-xl bg-[#18181B] border border-white/10 p-4"
+        >
+          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#F97316] mb-1.5">
+            01 · What was found
           </div>
-        </div>
+          <p className="text-[15px] font-semibold leading-snug text-[#FAFAFA]">
+            {finding.what_was_found}
+          </p>
 
-        {/* Part 2 */}
-        <div className="flex gap-3">
-          <span className="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-            2
-          </span>
-          <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-accent-500" />
-              Why flagged
-            </h4>
-            <p className="text-sm text-slate-700 leading-relaxed mt-1">
-              {finding.why_flagged}
-            </p>
-          </div>
-        </div>
-
-        {/* Part 3 */}
-        <div className="flex gap-3">
-          <span className="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-            3
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
-                <Quote className="w-3.5 h-3.5 text-accent-500" />
-                Where the evidence is
-              </h4>
-              <button
-                type="button"
-                onClick={() => onInspectPassage(finding.evidence.passage_id, finding.evidence.quote)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-600 hover:text-accent-700"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                Open in source doc
-              </button>
-            </div>
-
-            <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs mb-2">
-                <span className="font-semibold text-navy-900">
-                  {finding.evidence.doc_name}
-                </span>
-                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
-                  {finding.evidence.version}
-                </span>
-                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
-                  p{finding.evidence.page} para {finding.evidence.paragraph}
-                </span>
-                <span className="font-mono text-[11px] text-slate-500">
-                  [{finding.evidence.passage_id}]
-                </span>
-                <span
-                  className={`ml-auto inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${
-                    lowOcr
-                      ? 'bg-amber-100 text-amber-900 border-amber-300'
-                      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  }`}
+          {finding.comparison && Object.keys(finding.comparison).length > 0 && (
+            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {Object.entries(finding.comparison).map(([label, value]) => (
+                <div
+                  key={label}
+                  className="rounded-lg bg-[#111114] border border-white/[0.08] px-3 py-2"
                 >
-                  {lowOcr && <AlertTriangle className="w-3 h-3" />}
-                  OCR Confidence: {ocrPct}%{lowOcr ? ' (LOW)' : ''}
-                </span>
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-[#71717A]">
+                    {label}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[12.5px] font-semibold text-[#FAFAFA] tabular-nums">
+                    {value}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </motion.article>
+
+        {/* 2. Why flagged */}
+        <motion.article
+          variants={cardVariants}
+          className="rounded-xl bg-[#18181B] border border-white/10 p-4"
+        >
+          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">
+            02 · Why flagged
+          </div>
+          <p className="text-[13.5px] leading-relaxed text-[#D4D4D8]">
+            {finding.why_flagged}
+          </p>
+        </motion.article>
+
+        {/* 3. Where the evidence is — with subtle 3D tilt & spotlight glow */}
+        <motion.div variants={cardVariants}>
+          <TiltCard
+            maxTilt={2.5}
+            glowColor="rgba(249, 115, 22, 0.2)"
+            className="rounded-xl bg-[#18181B] border border-orange-500/35 p-4"
+          >
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#F97316]">
+                  03 · Where the evidence is
+                </div>
+
+                {/* Visual OCR Confidence bar + badge */}
+                <div className="flex items-center gap-2.5">
+                  <div className="w-20 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${ocrPct}%` }}
+                      transition={{ duration: 0.6, ease: 'easeOut' }}
+                      className={`h-full rounded-full ${
+                        lowOcr ? 'bg-[#F59E0B]' : 'bg-[#10B981]'
+                      }`}
+                    />
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border tabular-nums ${
+                      lowOcr
+                        ? 'text-[#F59E0B] bg-amber-500/10 border-amber-500/30'
+                        : 'text-[#10B981] bg-emerald-500/10 border-emerald-500/25'
+                    }`}
+                  >
+                    {lowOcr && <AlertTriangle className="w-3 h-3" />}
+                    {ocrPct}% OCR{lowOcr ? ' · LOW' : ''}
+                  </span>
+                </div>
               </div>
 
-              <blockquote className="text-sm text-slate-900 bg-white border-l-4 border-accent-500 rounded-r px-3.5 py-2.5 shadow-sm font-normal leading-relaxed">
+              <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#A1A1AA]">
+                <span className="font-semibold text-[#FAFAFA]">{finding.evidence.doc_name}</span>
+                <span className="text-zinc-600">·</span>
+                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 text-[#D4D4D8]">
+                  {finding.evidence.version}
+                </span>
+                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 text-[#D4D4D8]">
+                  p{finding.evidence.page} para {finding.evidence.paragraph}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onFocusPassage(finding.evidence.passage_id, finding.evidence.quote)}
+                  className="font-mono text-[11px] text-[#F97316] hover:text-orange-300 underline decoration-orange-500/40 underline-offset-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50 rounded"
+                >
+                  {finding.evidence.passage_id}
+                </button>
+              </div>
+
+              {/* Highlighted evidence quote block with vertical orange accent bar */}
+              <blockquote className="rounded-r-lg border-l-[3px] border-[#F97316] bg-orange-500/[0.07] px-4 py-3 text-[13.5px] leading-relaxed text-[#FAFAFA]">
                 &ldquo;{finding.evidence.quote}&rdquo;
               </blockquote>
             </div>
-          </div>
-        </div>
+          </TiltCard>
+        </motion.div>
 
-        {/* Part 4 */}
-        <div className="flex gap-3">
-          <span className="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-            4
-          </span>
-          <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5 text-amber-600" />
-              What remains uncertain
-            </h4>
-            <p className="text-sm text-slate-700 leading-relaxed mt-1">
+        {/* 4 & 5 side by side on wide screens */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          <motion.article
+            variants={cardVariants}
+            className="rounded-xl bg-[#18181B] border border-white/10 p-4"
+          >
+            <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#F59E0B] mb-1.5">
+              04 · What remains uncertain
+            </div>
+            <p className="text-[13px] leading-relaxed text-[#D4D4D8]">
               {finding.what_remains_uncertain}
             </p>
-          </div>
-        </div>
+          </motion.article>
 
-        {/* Part 5 */}
-        <div className="flex gap-3">
-          <span className="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-            5
-          </span>
-          <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
-              <ClipboardCheck className="w-3.5 h-3.5 text-emerald-600" />
-              What needs review
-            </h4>
-            <p className="text-sm text-slate-800 leading-relaxed mt-1">
+          <motion.article
+            variants={cardVariants}
+            className="rounded-xl bg-[#18181B] border border-white/10 p-4"
+          >
+            <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#10B981] mb-1.5">
+              05 · What needs review
+            </div>
+            <p className="text-[13px] leading-relaxed text-[#FAFAFA]">
               {finding.what_needs_review}
             </p>
-          </div>
+          </motion.article>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Recorded Human Decision Banner */}
-      {finding.decision_record && (
-        <div className="mx-5 mb-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-navy-900">
-              Latest Human Decision: {STATUS_LABEL[finding.status]}
+      {/* Single crisp recorded-decision banner directly above action bar */}
+      {finding.decision_record && bannerStyle && (
+        <div className={`rounded-xl border px-4 py-3 ${bannerStyle.container}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span className="inline-flex items-center gap-2 font-semibold uppercase tracking-wider">
+              <span className={`w-1.5 h-1.5 rounded-full ${bannerStyle.dot}`} />
+              {bannerStyle.label}
             </span>
-            <span className="font-mono text-[11px] text-slate-500">
+            <span className="font-mono text-[10.5px] opacity-75 tabular-nums">
               {finding.decision_record.reviewer} ·{' '}
               {new Date(finding.decision_record.decided_at).toLocaleString()}
             </span>
           </div>
-          <p className="text-slate-700 mt-1">
-            <span className="font-semibold">Note / Reason:</span> {finding.decision_record.reason}
+          <p className="mt-1 text-[12.5px] opacity-90 leading-snug">
+            {finding.decision_record.reason}
           </p>
         </div>
       )}
 
-      {/* Action Buttons */}
-      <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <span className="text-[11px] text-slate-500">
-          Finding ID: <span className="font-mono">{finding.finding_id}</span>
+      {/* Prominent Dark-Mode Decision Bar */}
+      <div className="rounded-xl bg-[#111114] border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <span className="text-[11.5px] text-[#71717A]">
+          Human-in-the-loop required · Source records stay unmodified
         </span>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={busy}
-            onClick={() => onAccept(finding)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition disabled:opacity-50"
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            Accept: I will correct
-          </button>
-
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onOpenDismiss(finding)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 shadow-sm transition disabled:opacity-50"
-          >
-            <XCircle className="w-3.5 h-3.5 text-red-600" />
-            Dismiss + reason
-          </button>
-
-          <button
-            type="button"
-            disabled={busy}
+            disabled={busy || isRequested}
             onClick={() => onRequestSource(finding)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white shadow-sm transition disabled:opacity-50"
+            className={`h-9 px-3.5 inline-flex items-center gap-1.5 rounded-lg text-[12px] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50 ${
+              isRequested
+                ? 'bg-sky-500/15 text-[#38BDF8] border border-sky-500/30 cursor-default'
+                : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.06] border border-transparent disabled:opacity-50'
+            }`}
           >
-            <FileSearch className="w-3.5 h-3.5" />
-            Request source
+            {isRequested ? (
+              <>
+                Source requested
+                <Check className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              'Request source'
+            )}
+          </button>
+
+          <button
+            type="button"
+            disabled={busy || isDismissed}
+            onClick={() => onOpenDismiss(finding)}
+            className={`h-9 px-3.5 inline-flex items-center gap-1.5 rounded-lg text-[12px] font-medium border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50 ${
+              isDismissed
+                ? 'bg-white/[0.08] text-[#D4D4D8] border-white/20 cursor-default'
+                : 'text-[#FAFAFA] bg-[#18181B] hover:bg-[#222227] border-white/15 hover:border-white/25 disabled:opacity-50'
+            }`}
+          >
+            {isDismissed ? (
+              <>
+                Dismissed
+                <Check className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              'Dismiss + reason'
+            )}
+          </button>
+
+          <button
+            type="button"
+            disabled={busy || isAccepted}
+            onClick={() => onAccept(finding)}
+            className={`h-9 px-4 inline-flex items-center gap-1.5 rounded-lg text-[12px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${
+              isAccepted
+                ? 'bg-emerald-500/15 text-[#10B981] border border-emerald-500/35 cursor-default'
+                : 'bg-[#10B981] hover:bg-emerald-400 text-[#09090B] shadow-glow-emerald disabled:opacity-50'
+            }`}
+          >
+            {isAccepted ? (
+              <>
+                Accepted
+                <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+              </>
+            ) : (
+              'Accept: I will correct'
+            )}
           </button>
         </div>
       </div>
-    </article>
+    </div>
   );
 }

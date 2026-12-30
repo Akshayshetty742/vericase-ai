@@ -36,20 +36,45 @@ class SourcePassage(BaseModel):
     ocr_confidence: float = Field(ge=0.0, le=1.0)
 
 
+class SimilarCaseRef(BaseModel):
+    case_id: str
+    drug: str
+    event: str
+    causality: str
+    tto_days: int
+    outcome: str
+
+
+class LabelReference(BaseModel):
+    version: str
+    effective_from: str
+    effective_to: str
+    listed_events: list[str] = Field(default_factory=list)
+    max_daily_dose_mg: Optional[float] = None
+    max_duration_days: Optional[int] = None
+
+
 class ICSRCase(BaseModel):
     case_id: str
     title: str
     is_synthetic: bool = True
+    is_uploaded: bool = False
     received_date: str
     reporter: str
     patient: PatientInfo
     suspect_drug: SuspectDrug
+    duration_days: Optional[int] = None
     therapy_start_date: str
     event_onset_date: str
     coded_events: list[str]
     seriousness: bool
     seriousness_criteria: list[str]
     outcome: str
+    causality_assessment: Optional[str] = None
+    similar_cases: list[SimilarCaseRef] = Field(default_factory=list)
+    label_version_evaluated: Optional[str] = None
+    label_references: list[LabelReference] = Field(default_factory=list)
+    applied_followup_facts: list[str] = Field(default_factory=list)
     narrative: str
     passages: list[SourcePassage]
 
@@ -126,10 +151,12 @@ class CaseSummary(BaseModel):
     case_id: str
     title: str
     is_synthetic: bool
+    is_uploaded: bool = False
     received_date: str
     reporter: str
     patient: PatientInfo
     suspect_drug: SuspectDrug
+    duration_days: Optional[int] = None
     therapy_start_date: str
     event_onset_date: str
     time_to_onset_days: int
@@ -137,6 +164,11 @@ class CaseSummary(BaseModel):
     seriousness: bool
     seriousness_criteria: list[str]
     outcome: str
+    causality_assessment: Optional[str] = None
+    similar_cases: list[SimilarCaseRef] = Field(default_factory=list)
+    label_version_evaluated: Optional[str] = None
+    label_references: list[LabelReference] = Field(default_factory=list)
+    applied_followup_facts: list[str] = Field(default_factory=list)
     narrative: str
     passages: list[SourcePassage]
     review_status: ReviewStatus
@@ -189,3 +221,26 @@ class AuditLogResponse(BaseModel):
     total_entries: int
     chain_valid: bool
     entries: list[AuditEntry]
+
+
+class UploadCaseResponse(BaseModel):
+    case: CaseSummary
+    analysis: AnalyzeResponse
+    extracted_chars: int
+    parser_used: str
+    source_data_modified: bool = False
+
+
+class MetricsResponse(BaseModel):
+    rule_version: str
+    total_cases: int
+    analyzed_cases: int
+    flagged_cases: int
+    clean_cases: int
+    uploaded_cases: int
+    total_verified_findings: int
+    total_candidate_findings: int
+    total_dropped_findings: int
+    verbatim_verification_rate: float
+    counts_by_rule: dict[str, int]
+    counts_by_severity: dict[str, int]

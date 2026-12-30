@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, AlertCircle } from 'lucide-react';
+import { X } from 'lucide-react';
 
 const QUICK_REASONS = [
   'OCR misread confirmed against original scan',
@@ -23,7 +23,7 @@ export default function DismissModal({ finding, onClose, onConfirm, busy }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!reason.trim()) {
-      setError('A dismissal reason is strictly required for the audit log.');
+      setError('A dismissal reason is required for the audit log.');
       return;
     }
     setError('');
@@ -31,97 +31,117 @@ export default function DismissModal({ finding, onClose, onConfirm, busy }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-sm p-4">
-      <div className="bg-white w-full max-w-lg rounded-xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div className="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bg-[#18181B] w-full max-w-lg rounded-xl border border-white/10 shadow-2xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-white/10 bg-[#111114] flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold">Dismiss Finding — Reason Required</h3>
-            <p className="text-xs text-slate-300 font-mono mt-0.5">{finding.finding_id}</p>
+            <h3 className="text-[14px] font-semibold text-[#FAFAFA]">
+              Dismiss finding
+            </h3>
+            <p className="text-[11px] text-[#71717A] mt-0.5 font-mono">
+              {finding.finding_id}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-300 hover:text-white p-1 rounded"
+            aria-label="Close modal"
+            className="p-1.5 text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.08] rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">
-            Dismissing <strong className="text-navy-900">{finding.rule_id}: {finding.rule_name}</strong>{' '}
-            will record your justification permanently in the append-only audit log. Source case data is never modified.
-          </div>
+        <form onSubmit={handleSubmit}>
+          <div className="p-5 space-y-4">
+            <p className="text-[12.5px] text-[#A1A1AA] leading-relaxed">
+              Dismissing{' '}
+              <span className="font-semibold text-[#FAFAFA]">
+                {finding.rule_id} · {finding.rule_name}
+              </span>{' '}
+              permanently logs your rationale. Source case data remains untouched.
+            </p>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Quick-fill rationale
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {QUICK_REASONS.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => {
-                    setReason(preset);
-                    setError('');
-                  }}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-accent-50 hover:text-accent-700 hover:border-accent-200 border border-slate-200 text-slate-700 transition"
-                >
-                  {preset}
-                </button>
-              ))}
+            <div>
+              <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#71717A] mb-2">
+                Quick-fill rationale
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {QUICK_REASONS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      setReason(preset);
+                      setError('');
+                    }}
+                    className="text-[11px] px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-orange-500/15 text-[#D4D4D8] hover:text-[#F97316] border border-white/10 hover:border-orange-500/30 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="dismiss-reason"
+                className="block text-[10.5px] font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5"
+              >
+                Dismissal Reason <span className="text-[#F43F5E]">*</span>
+              </label>
+              <textarea
+                id="dismiss-reason"
+                rows={3}
+                value={reason}
+                onChange={(e) => {
+                  setReason(e.target.value);
+                  if (error && e.target.value.trim()) setError('');
+                }}
+                placeholder="Document the clinical or source-verification rationale…"
+                className="w-full rounded-lg bg-[#09090B] border border-white/10 px-3 py-2 text-[13px] text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#F97316]/70 focus:ring-2 focus:ring-[#F97316]/20"
+              />
+              {error && (
+                <p className="mt-1.5 text-[12px] text-[#F43F5E] font-medium">
+                  {error}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="dismiss-reviewer"
+                className="block text-[10.5px] font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5"
+              >
+                Reviewer
+              </label>
+              <input
+                id="dismiss-reviewer"
+                type="text"
+                value={reviewer}
+                onChange={(e) => setReviewer(e.target.value)}
+                className="w-full rounded-lg bg-[#09090B] border border-white/10 px-3 py-2 text-[13px] text-[#FAFAFA] focus:outline-none focus:border-[#F97316]/70 focus:ring-2 focus:ring-[#F97316]/20"
+              />
             </div>
           </div>
 
-          <div>
-            <label htmlFor="dismiss-reason" className="block text-xs font-semibold text-slate-700 mb-1">
-              Dismissal Reason <span className="text-red-600">*</span>
-            </label>
-            <textarea
-              id="dismiss-reason"
-              rows={3}
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value);
-                if (error && e.target.value.trim()) setError('');
-              }}
-              placeholder="Document the clinical or source-verification reason for dismissing this finding..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500"
-            />
-            {error && (
-              <p className="mt-1.5 text-xs text-red-600 flex items-center gap-1 font-medium">
-                <AlertCircle className="w-3.5 h-3.5" />
-                {error}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="dismiss-reviewer" className="block text-xs font-semibold text-slate-700 mb-1">
-              Reviewer Name / Role
-            </label>
-            <input
-              id="dismiss-reviewer"
-              type="text"
-              value={reviewer}
-              onChange={(e) => setReviewer(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="px-5 py-3.5 bg-[#111114] border-t border-white/10 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+              className="h-9 px-3.5 text-[12px] font-medium text-[#D4D4D8] hover:text-[#FAFAFA] bg-[#18181B] hover:bg-[#222227] border border-white/10 rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm disabled:opacity-50"
+              className="h-9 px-4 text-[12px] font-semibold text-white bg-[#F43F5E] hover:bg-rose-500 rounded-lg shadow-glow-rose transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
             >
               {busy ? 'Recording…' : 'Confirm Dismissal'}
             </button>

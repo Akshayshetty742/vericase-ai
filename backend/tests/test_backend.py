@@ -26,12 +26,13 @@ def _load_demo_case(case_id: str) -> ICSRCase:
     raise AssertionError(f"Case {case_id} not found in {DATA_PATH}")
 
 
-def test_list_cases_returns_all_four_demo_cases(tmp_path: Path) -> None:
+def test_list_cases_returns_all_ten_demo_cases(tmp_path: Path) -> None:
     client = _make_test_client(tmp_path)
     res = client.get("/api/cases")
     assert res.status_code == 200
     cases = res.json()
-    assert [c["case_id"] for c in cases] == ["DEMO-001", "DEMO-002", "DEMO-003", "DEMO-004"]
+    expected = [f"DEMO-{i:03d}" for i in range(1, 11)]
+    assert [c["case_id"] for c in cases] == expected
     assert all(c["review_status"] == "OPEN" for c in cases)
     assert all(c["is_synthetic"] is True for c in cases)
 
@@ -255,5 +256,80 @@ def test_decision_requires_reason_on_dismiss_and_never_modifies_source(tmp_path:
     assert audit["entries"][1]["reviewer"] == "Dr. Mehta"
 
     # Source cases.json byte-for-byte unchanged
+    after_hash = hashlib.sha256(DATA_PATH.read_bytes()).hexdigest()
+    assert after_hash == before_hash
+
+
+def test_demo_005_to_010_trigger_exact_rules_s5_to_s10(tmp_path: Path) -> None:
+    client = _make_test_client(tmp_path)
+    expected_rules = {
+        "DEMO-005": "S5",
+        "DEMO-006": "S6",
+        "DEMO-007": "S7",
+        "DEMO-008": "S8",
+        "DEMO-009": "S9",
+        "DEMO-010": "S10",
+    }
+    for case_id, rule_id in expected_rules.items():
+        res = client.post(f"/api/cases/{case_id}/analyze")
+        assert res.status_code == 200, f"{case_id} failed: {res.text}"
+        body = res.json()
+        assert body["rule_version"] == "2.0.0"
+        assert body["verification"]["dropped_count"] == 0
+        rule_ids = [f["rule_id"] for f in body["findings"]]
+        assert rule_ids == [rule_id], f"{case_id} expected [{rule_id}], got {rule_ids}"
+        assert body["findings"][0]["citation_match"] == "EXACT_VERBATIM"
+
+
+def test_upload_txt_document_and_metrics_without_mutating_source(tmp_path: Path) -> None:
+    before_hash = hashlib.sha256(DATA_PATH.read_bytes()).hexdigest()
+    client = _make_test_client(tmp_path)
+
+    # Analyze all 10 baseline cases first
+    for i in range(1, 11):
+        assert client.post(f"/api/cases/DEMO-{i:03d}/analyze").status_code == 200
+
+    txt_content = (
+        "Follow-up Letter from GP clinic.\n\n"
+        "Patient had been taking amlodipine 5 mg once daily prior to admission."
+    ).encode("utf-8")
+
+    upload_res = client.post(
+        "/api/cases/upload",
+        files={"file": ("gp_followup.txt", txt_content, "text/plain")},
+        data={
+            "drug_name": "Amlodipine",
+            "dose_value": "50",
+            "dose_unit": "mg",
+            "frequency": "once daily",
+            "therapy_start_date": "2026-04-01",
+            "event_onset_date": "2026-04-03",
+            "coded_events": "Hypotension",
+            "outcome": "Recovering",
+            "seriousness_criteria": "Hospitalisation",
+        },
+    )
+    assert upload_res.status_code == 200
+    uploaded = upload_res.json()
+    assert uploaded["source_data_modified"] is False
+    assert uploaded["case"]["is_uploaded"] is True
+    assert uploaded["case"]["case_id"].startswith("UPL-")
+    assert len(uploaded["analysis"]["findings"]) == 1
+    assert uploaded["analysis"]["findings"][0]["rule_id"] == "S1"
+
+    metrics_res = client.get("/api/metrics")
+    assert metrics_res.status_code == 200
+    metrics = metrics_res.json()
+    assert metrics["rule_version"] == "2.0.0"
+    assert metrics["total_cases"] == 11
+    assert metrics["analyzed_cases"] == 11
+    assert metrics["uploaded_cases"] == 1
+    assert metrics["clean_cases"] == 1  # DEMO-004
+    assert metrics["flagged_cases"] == 10
+    assert metrics["verbatim_verification_rate"] == 100.0
+    for i in range(1, 11):
+        assert metrics["counts_by_rule"][f"S{i}"] >= 1
+
+    # Confirm data/cases.json is still byte-for-byte unchanged
     after_hash = hashlib.sha256(DATA_PATH.read_bytes()).hexdigest()
     assert after_hash == before_hash

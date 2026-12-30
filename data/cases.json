@@ -213,5 +213,384 @@
         "ocr_confidence": 0.97
       }
     ]
+  },
+  {
+    "case_id": "DEMO-005",
+    "title": "Metformin — Frequency & Daily-Dose Mismatch",
+    "is_synthetic": true,
+    "received_date": "2026-06-08",
+    "reporter": "Clinical Pharmacist (HCP)",
+    "patient": {
+      "initials": "V.N.",
+      "age": 69,
+      "sex": "Male",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Metformin",
+      "dose_value": 500,
+      "dose_unit": "mg",
+      "frequency": "once daily",
+      "route": "Oral",
+      "indication": "Type 2 diabetes mellitus"
+    },
+    "therapy_start_date": "2026-06-01",
+    "event_onset_date": "2026-06-05",
+    "coded_events": [
+      "Lactic acidosis"
+    ],
+    "seriousness": true,
+    "seriousness_criteria": [
+      "Hospitalisation"
+    ],
+    "outcome": "Recovering",
+    "narrative": "A 69-year-old male initiated metformin 500 mg once daily on 01 Jun 2026 and developed lactic acidosis on 05 Jun 2026. The patient was admitted for supportive management and is recovering.",
+    "passages": [
+      {
+        "passage_id": "DEMO-005-P01",
+        "doc_name": "Intake Case Form",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 1,
+        "text": "Structured entry records metformin 500 mg once daily starting 01 Jun 2026 with lactic acidosis onset on 05 Jun 2026.",
+        "ocr_confidence": 0.96
+      },
+      {
+        "passage_id": "DEMO-005-P02",
+        "doc_name": "Pharmacy Dispensing Record",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 2,
+        "text": "Pharmacy refill confirms metformin 500 mg twice daily dispensed continuously prior to admission.",
+        "ocr_confidence": 0.92
+      }
+    ]
+  },
+  {
+    "case_id": "DEMO-006",
+    "title": "Warfarin — v2 Correction Not Carried Through",
+    "is_synthetic": true,
+    "received_date": "2026-06-17",
+    "reporter": "Anticoagulation Clinic Nurse (HCP)",
+    "patient": {
+      "initials": "L.T.",
+      "age": 71,
+      "sex": "Female",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Warfarin",
+      "dose_value": 5,
+      "dose_unit": "mg",
+      "frequency": "once daily",
+      "route": "Oral",
+      "indication": "Atrial fibrillation"
+    },
+    "therapy_start_date": "2026-06-10",
+    "event_onset_date": "2026-06-14",
+    "coded_events": [
+      "Epistaxis"
+    ],
+    "seriousness": true,
+    "seriousness_criteria": [
+      "Medically Important"
+    ],
+    "outcome": "Recovering",
+    "narrative": "Patient taking warfarin 2 mg once daily started 10 Jun 2026 and developed epistaxis on 14 Jun 2026. Case summary remains unrevised after follow-up.",
+    "passages": [
+      {
+        "passage_id": "DEMO-006-P01",
+        "doc_name": "Initial Intake Report",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 1,
+        "text": "Initial intake recorded warfarin 2 mg once daily; patient presented with epistaxis on 14 Jun 2026.",
+        "ocr_confidence": 0.95
+      },
+      {
+        "passage_id": "DEMO-006-P02",
+        "doc_name": "Follow-up Correction Letter",
+        "version": "v2",
+        "page": 1,
+        "paragraph": 2,
+        "text": "Correction: actual maintenance dose verified as warfarin 5 mg once daily rather than 2 mg previously reported.",
+        "ocr_confidence": 0.93
+      }
+    ]
+  },
+  {
+    "case_id": "DEMO-007",
+    "title": "Ciprofloxacin — Causality Differs in Similar Cases",
+    "is_synthetic": true,
+    "received_date": "2026-07-09",
+    "reporter": "Orthopaedic Consultant (HCP)",
+    "patient": {
+      "initials": "K.S.",
+      "age": 58,
+      "sex": "Male",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Ciprofloxacin",
+      "dose_value": 500,
+      "dose_unit": "mg",
+      "frequency": "twice daily",
+      "route": "Oral",
+      "indication": "Urinary tract infection"
+    },
+    "therapy_start_date": "2026-07-01",
+    "event_onset_date": "2026-07-06",
+    "coded_events": [
+      "Tendonitis"
+    ],
+    "seriousness": true,
+    "seriousness_criteria": [
+      "Medically Important"
+    ],
+    "outcome": "Recovering",
+    "causality_assessment": "Unlikely",
+    "similar_cases": [
+      {
+        "case_id": "HIST-2025-114",
+        "drug": "Ciprofloxacin",
+        "event": "Tendonitis",
+        "causality": "Probable",
+        "tto_days": 4,
+        "outcome": "Recovered"
+      },
+      {
+        "case_id": "HIST-2025-289",
+        "drug": "Ciprofloxacin",
+        "event": "Tendonitis",
+        "causality": "Probable",
+        "tto_days": 6,
+        "outcome": "Recovering"
+      },
+      {
+        "case_id": "HIST-2026-041",
+        "drug": "Ciprofloxacin",
+        "event": "Tendonitis",
+        "causality": "Probable",
+        "tto_days": 7,
+        "outcome": "Recovered"
+      }
+    ],
+    "narrative": "A 58-year-old male started ciprofloxacin 500 mg twice daily on 01 Jul 2026 and developed Achilles tendonitis on 06 Jul 2026 (5 days to onset).",
+    "passages": [
+      {
+        "passage_id": "DEMO-007-P01",
+        "doc_name": "Initial Clinical Report",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 1,
+        "text": "Patient commenced ciprofloxacin 500 mg twice daily on 01 Jul 2026 and developed tendonitis on 06 Jul 2026.",
+        "ocr_confidence": 0.97
+      },
+      {
+        "passage_id": "DEMO-007-P02",
+        "doc_name": "Medical Reviewer Assessment",
+        "version": "v1",
+        "page": 2,
+        "paragraph": 1,
+        "text": "Reviewer assigned causality as Unlikely for tendonitis despite onset 5 days after starting ciprofloxacin 500 mg twice daily.",
+        "ocr_confidence": 0.95
+      }
+    ]
+  },
+  {
+    "case_id": "DEMO-008",
+    "title": "Rivaroxaban — Listedness vs. Label Version in Force",
+    "is_synthetic": true,
+    "received_date": "2026-03-12",
+    "reporter": "Hepatology Specialist (HCP)",
+    "patient": {
+      "initials": "P.G.",
+      "age": 63,
+      "sex": "Female",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Rivaroxaban",
+      "dose_value": 20,
+      "dose_unit": "mg",
+      "frequency": "once daily",
+      "route": "Oral",
+      "indication": "Stroke prevention"
+    },
+    "therapy_start_date": "2026-01-05",
+    "event_onset_date": "2026-01-19",
+    "coded_events": [
+      "Cholestatic hepatitis"
+    ],
+    "seriousness": true,
+    "seriousness_criteria": [
+      "Medically Important"
+    ],
+    "outcome": "Recovering",
+    "label_version_evaluated": "v2",
+    "label_references": [
+      {
+        "version": "v1",
+        "effective_from": "2025-01-01",
+        "effective_to": "2026-02-28",
+        "listed_events": [
+          "Haemorrhage",
+          "Epistaxis"
+        ],
+        "max_daily_dose_mg": 20,
+        "max_duration_days": 365
+      },
+      {
+        "version": "v2",
+        "effective_from": "2026-03-01",
+        "effective_to": "2026-12-31",
+        "listed_events": [
+          "Haemorrhage",
+          "Epistaxis",
+          "Cholestatic hepatitis"
+        ],
+        "max_daily_dose_mg": 20,
+        "max_duration_days": 365
+      }
+    ],
+    "narrative": "A 63-year-old female taking rivaroxaban 20 mg once daily from 05 Jan 2026 experienced cholestatic hepatitis onset on 19 Jan 2026. Expectedness was evaluated against Core Data Sheet v2.",
+    "passages": [
+      {
+        "passage_id": "DEMO-008-P01",
+        "doc_name": "Intake Safety Form",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 1,
+        "text": "Rivaroxaban 20 mg once daily initiated 05 Jan 2026 with cholestatic hepatitis onset on 19 Jan 2026.",
+        "ocr_confidence": 0.96
+      },
+      {
+        "passage_id": "DEMO-008-P02",
+        "doc_name": "Expectedness Review Note",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 3,
+        "text": "Event assessed as Listed using Core Data Sheet v2 even though onset of cholestatic hepatitis occurred on 19 Jan 2026 under label v1.",
+        "ocr_confidence": 0.94
+      }
+    ]
+  },
+  {
+    "case_id": "DEMO-009",
+    "title": "Ketorolac — Regimen Outside Label Maximum",
+    "is_synthetic": true,
+    "received_date": "2026-08-14",
+    "reporter": "Gastroenterologist (HCP)",
+    "patient": {
+      "initials": "N.B.",
+      "age": 49,
+      "sex": "Male",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Ketorolac",
+      "dose_value": 40,
+      "dose_unit": "mg",
+      "frequency": "once daily",
+      "route": "Oral",
+      "indication": "Post-operative pain"
+    },
+    "duration_days": 10,
+    "therapy_start_date": "2026-08-01",
+    "event_onset_date": "2026-08-09",
+    "coded_events": [
+      "Gastric ulcer"
+    ],
+    "seriousness": true,
+    "seriousness_criteria": [
+      "Medically Important"
+    ],
+    "outcome": "Recovering",
+    "label_references": [
+      {
+        "version": "v1",
+        "effective_from": "2025-01-01",
+        "effective_to": "2026-12-31",
+        "listed_events": [
+          "Gastric ulcer"
+        ],
+        "max_daily_dose_mg": 30,
+        "max_duration_days": 5
+      }
+    ],
+    "narrative": "A 49-year-old male received ketorolac 40 mg once daily starting 01 Aug 2026 for 10 consecutive days and developed a gastric ulcer on 09 Aug 2026.",
+    "passages": [
+      {
+        "passage_id": "DEMO-009-P01",
+        "doc_name": "Intake Safety Report",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 1,
+        "text": "Ketorolac 40 mg once daily commenced 01 Aug 2026; gastric ulcer diagnosed on 09 Aug 2026.",
+        "ocr_confidence": 0.97
+      },
+      {
+        "passage_id": "DEMO-009-P02",
+        "doc_name": "Prescription History",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 2,
+        "text": "Patient received ketorolac 40 mg once daily for 10 consecutive days prior to gastric ulcer diagnosis.",
+        "ocr_confidence": 0.96
+      }
+    ]
+  },
+  {
+    "case_id": "DEMO-010",
+    "title": "Sertraline — Partial Follow-up Facts Applied",
+    "is_synthetic": true,
+    "received_date": "2026-09-12",
+    "reporter": "Psychiatry Registrar (HCP)",
+    "patient": {
+      "initials": "T.M.",
+      "age": 41,
+      "sex": "Female",
+      "country": "IN"
+    },
+    "suspect_drug": {
+      "name": "Sertraline",
+      "dose_value": 50,
+      "dose_unit": "mg",
+      "frequency": "once daily",
+      "route": "Oral",
+      "indication": "Major depressive disorder"
+    },
+    "therapy_start_date": "2026-09-01",
+    "event_onset_date": "2026-09-07",
+    "coded_events": [
+      "Tremor"
+    ],
+    "seriousness": false,
+    "seriousness_criteria": [],
+    "outcome": "Recovering",
+    "applied_followup_facts": [
+      "concomitant medication omeprazole 20 mg"
+    ],
+    "narrative": "A 41-year-old female started sertraline 50 mg once daily on 01 Sep 2026 and experienced tremor on 07 Sep 2026. Only the concomitant medication update from the v2 follow-up letter has been entered.",
+    "passages": [
+      {
+        "passage_id": "DEMO-010-P01",
+        "doc_name": "Initial Report",
+        "version": "v1",
+        "page": 1,
+        "paragraph": 1,
+        "text": "Sertraline 50 mg once daily initiated 01 Sep 2026; non-serious tremor reported on 07 Sep 2026.",
+        "ocr_confidence": 0.96
+      },
+      {
+        "passage_id": "DEMO-010-P02",
+        "doc_name": "Follow-up Letter",
+        "version": "v2",
+        "page": 1,
+        "paragraph": 2,
+        "text": "Follow-up update contains four new facts: (1) concomitant medication omeprazole 20 mg added; (2) positive dechallenge confirmed after stopping sertraline; (3) renal baseline eGFR 48 mL/min documented; (4) reporter confirmed event resolved at follow-up.",
+        "ocr_confidence": 0.9
+      }
+    ]
   }
 ]

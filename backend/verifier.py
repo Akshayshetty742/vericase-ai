@@ -18,12 +18,12 @@ SEVERITY_ORDER: dict[SeverityLevel, int] = {
 
 
 def rank_severity(finding: RawFinding) -> SeverityLevel:
-    """Deterministic severity ranking for verified findings."""
-    if finding.rule_id == "S1":
+    """Deterministic severity ranking for verified findings (S1–S10)."""
+    if finding.rule_id in {"S1", "S4", "S6", "S8", "S9"}:
         return finding.severity_hint if finding.severity_hint in SEVERITY_ORDER else "HIGH"
-    if finding.rule_id == "S4":
+    if finding.rule_id == "S5":
         return finding.severity_hint if finding.severity_hint in SEVERITY_ORDER else "HIGH"
-    if finding.rule_id in {"S2", "S3"}:
+    if finding.rule_id in {"S2", "S3", "S7", "S10"}:
         return "MEDIUM"
     return finding.severity_hint if finding.severity_hint in SEVERITY_ORDER else "LOW"
 

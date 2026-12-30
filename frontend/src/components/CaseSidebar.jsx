@@ -1,144 +1,205 @@
-import { CheckCircle2, AlertTriangle, Play, Clock, ShieldCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Play, Sparkles } from 'lucide-react';
 
 const SEVERITY_BADGE = {
-  HIGH: 'bg-red-100 text-red-800 border-red-200',
-  MEDIUM: 'bg-amber-100 text-amber-800 border-amber-200',
-  LOW: 'bg-sky-100 text-sky-800 border-sky-200',
+  HIGH: 'text-[#F43F5E] bg-rose-500/10 border-rose-500/25',
+  MEDIUM: 'text-[#F59E0B] bg-amber-500/10 border-amber-500/25',
+  LOW: 'text-[#38BDF8] bg-sky-500/10 border-sky-500/25',
 };
 
-const STATUS_META = {
-  OPEN: {
-    label: 'Open',
-    className: 'bg-slate-100 text-slate-600 border-slate-200',
-    icon: Clock,
-  },
-  CHECKED: {
-    label: 'Checked',
-    className: 'bg-navy-900/10 text-navy-900 border-navy-900/20',
-    icon: ShieldCheck,
-  },
-  REVIEWED: {
-    label: 'Reviewed',
-    className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    icon: CheckCircle2,
-  },
+const ACTIVE_CARD_RING = {
+  HIGH: 'border-rose-500/60 shadow-glow-rose',
+  MEDIUM: 'border-amber-500/60 shadow-[0_0_20px_-6px_rgba(245,158,11,0.28)]',
+  CLEAN: 'border-emerald-500/60 shadow-glow-emerald',
+  DEFAULT: 'border-[#F97316]/70 shadow-glow-orange',
 };
+
+const FILTER_OPTIONS = ['ALL', 'HIGH', 'MEDIUM', 'CLEAN'];
 
 export default function CaseSidebar({
   cases,
+  totalCasesCount,
   selectedCaseId,
   onSelectCase,
   onAnalyzeAll,
   analyzingAll,
+  searchQuery,
+  severityFilter,
+  onFilterChange,
 }) {
   const checkedCount = cases.filter((c) => c.analyzed).length;
 
   return (
-    <aside className="w-full lg:w-80 xl:w-[340px] bg-white border-r border-slate-200 flex flex-col shrink-0">
-      <div className="p-4 border-b border-slate-200 bg-slate-50/70">
+    <aside className="w-full lg:w-[280px] bg-[#111114] border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col shrink-0">
+      <div className="p-4 border-b border-white/10 space-y-3 shrink-0">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
               Case Queue
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {checkedCount} of {cases.length} analyzed
+            <p className="text-[11px] text-[#71717A] tabular-nums mt-0.5">
+              {searchQuery
+                ? `${cases.length} of ${totalCasesCount} match`
+                : `${checkedCount} of ${totalCasesCount} verified`}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onAnalyzeAll}
-            disabled={analyzingAll}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-md bg-accent-500 hover:bg-accent-600 text-white shadow-sm transition disabled:opacity-50"
-          >
-            <Play className="w-3 h-3 fill-current" />
-            {analyzingAll ? 'Analyzing…' : 'Analyze All'}
-          </button>
+          <span className="font-mono text-[10px] text-[#71717A] bg-white/[0.04] border border-white/10 rounded px-1.5 py-0.5">
+            S1–S10
+          </span>
         </div>
+
+        {/* Compact severity filter bar */}
+        <div className="grid grid-cols-4 gap-1 bg-[#09090B]/70 border border-white/10 p-1 rounded-lg">
+          {FILTER_OPTIONS.map((opt) => {
+            const active = severityFilter === opt;
+            const label = opt === 'ALL' ? 'All' : opt === 'HIGH' ? 'High' : opt === 'MEDIUM' ? 'Med' : 'Clean';
+            return (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => onFilterChange(opt)}
+                className={`h-6 rounded-md text-[10.5px] font-semibold transition focus:outline-none ${
+                  active
+                    ? 'bg-[#18181B] text-[#FAFAFA] border border-white/15'
+                    : 'text-[#71717A] hover:text-[#D4D4D8] border border-transparent'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={onAnalyzeAll}
+          disabled={analyzingAll}
+          className="w-full h-9 inline-flex items-center justify-center gap-2 rounded-lg text-[12px] font-semibold text-white bg-[#F97316] hover:bg-[#EA580C] shadow-glow-orange transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/60"
+        >
+          {analyzingAll ? (
+            <>
+              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+              Running Verification…
+            </>
+          ) : (
+            <>
+              <Play className="w-3 h-3 fill-current" />
+              Analyze All Cases
+            </>
+          )}
+        </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto divide-y divide-slate-100">
-        {cases.map((c) => {
-          const isSelected = c.case_id === selectedCaseId;
-          const statusMeta = STATUS_META[c.review_status] || STATUS_META.OPEN;
-          const StatusIcon = statusMeta.icon;
-          const isCleanControl = c.analyzed && c.finding_count === 0;
+      <nav className="flex-1 overflow-y-auto p-3 space-y-2.5">
+        {cases.length === 0 ? (
+          <div className="py-10 px-3 text-center text-[12px] text-[#71717A]">
+            No cases match &ldquo;{searchQuery}&rdquo;
+          </div>
+        ) : (
+          cases.map((c) => {
+            const isSelected = c.case_id === selectedCaseId;
+            const isCleanControl = c.analyzed && c.finding_count === 0;
+            const activeClass = isCleanControl
+              ? ACTIVE_CARD_RING.CLEAN
+              : c.highest_severity
+              ? ACTIVE_CARD_RING[c.highest_severity] || ACTIVE_CARD_RING.DEFAULT
+              : ACTIVE_CARD_RING.DEFAULT;
 
-          return (
-            <button
-              key={c.case_id}
-              type="button"
-              onClick={() => onSelectCase(c.case_id)}
-              className={`w-full text-left px-4 py-3.5 transition relative border-l-4 ${
-                isSelected
-                  ? 'bg-accent-50/60 border-l-accent-500'
-                  : 'bg-white hover:bg-slate-50 border-l-transparent'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-sm font-bold text-navy-900">
-                  {c.case_id}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${statusMeta.className}`}
-                >
-                  <StatusIcon className="w-3 h-3" />
-                  {statusMeta.label}
-                </span>
-              </div>
-
-              <p className="text-xs font-medium text-slate-800 mt-1.5 line-clamp-1">
-                {c.title}
-              </p>
-
-              <p className="text-[11px] text-slate-500 mt-1">
-                {c.suspect_drug.name} {c.suspect_drug.dose_value} {c.suspect_drug.dose_unit} ·{' '}
-                {c.patient.age}{c.patient.sex[0]} · {c.passages.length} docs
-              </p>
-
-              <div className="flex items-center flex-wrap gap-1.5 mt-2.5">
-                {!c.analyzed && (
-                  <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-500">
-                    Not yet analyzed
-                  </span>
+            return (
+              <button
+                key={c.case_id}
+                type="button"
+                onClick={() => onSelectCase(c.case_id)}
+                className="relative w-full text-left p-3.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]/50 group"
+              >
+                {/* Shared-element Framer Motion active highlight frame */}
+                {isSelected ? (
+                  <motion.span
+                    layoutId="activeCaseGlow"
+                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                    className={`absolute inset-0 rounded-xl bg-[#18181B] border pointer-events-none ${activeClass}`}
+                  />
+                ) : (
+                  <span className="absolute inset-0 rounded-xl bg-[#18181B]/45 border border-white/[0.08] group-hover:bg-[#18181B] group-hover:border-white/20 transition-colors pointer-events-none" />
                 )}
 
-                {isCleanControl && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">
-                    <CheckCircle2 className="w-3 h-3" />
-                    0 Flags · Clean
-                  </span>
-                )}
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-mono text-[12px] font-semibold text-[#FAFAFA] tabular-nums">
+                        {c.case_id}
+                      </span>
+                      {c.is_uploaded && (
+                        <span className="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-orange-500/15 text-[#F97316] border border-orange-500/30">
+                          Up
+                        </span>
+                      )}
+                    </div>
 
-                {c.analyzed && c.finding_count > 0 && (
-                  <>
-                    {c.highest_severity && (
+                    {!c.analyzed ? (
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.05] text-[#71717A] border border-white/10">
+                        Pending
+                      </span>
+                    ) : isCleanControl ? (
+                      <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full text-[#10B981] bg-emerald-500/10 border border-emerald-500/25">
+                        Clean
+                      </span>
+                    ) : (
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded border ${SEVERITY_BADGE[c.highest_severity]}`}
+                        className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full border ${
+                          SEVERITY_BADGE[c.highest_severity] || SEVERITY_BADGE.MEDIUM
+                        }`}
                       >
-                        <AlertTriangle className="w-3 h-3" />
                         {c.highest_severity}
                       </span>
                     )}
-                    <span className="text-[11px] font-medium text-slate-600">
-                      {c.finding_count} finding{c.finding_count !== 1 ? 's' : ''}
-                      {c.open_finding_count > 0
-                        ? ` (${c.open_finding_count} open)`
-                        : ' (all decided)'}
+                  </div>
+
+                  {/* Drug + dose headline */}
+                  <div className="mt-2 text-[14px] font-semibold text-[#FAFAFA] leading-snug">
+                    {c.suspect_drug.name}{' '}
+                    <span className="font-mono text-[12.5px] font-medium text-[#A1A1AA] tabular-nums">
+                      {c.suspect_drug.dose_value} {c.suspect_drug.dose_unit}
                     </span>
-                  </>
-                )}
-              </div>
-            </button>
-          );
-        })}
+                  </div>
+
+                  <p className="mt-1 text-[11.5px] text-[#71717A] truncate">
+                    {c.coded_events.join(', ')} · {c.patient.age}y {c.patient.sex}
+                  </p>
+
+                  <div className="mt-2.5 pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 text-[#A1A1AA]">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          c.review_status === 'REVIEWED'
+                            ? 'bg-[#10B981]'
+                            : c.review_status === 'CHECKED'
+                            ? 'bg-[#F97316]'
+                            : 'bg-zinc-600'
+                        }`}
+                      />
+                      {c.review_status === 'REVIEWED'
+                        ? 'Reviewed'
+                        : c.review_status === 'CHECKED'
+                        ? 'Checked'
+                        : 'Open'}
+                    </span>
+
+                    <span className="font-mono text-[10.5px] text-[#71717A] tabular-nums">
+                      {c.analyzed
+                        ? `${c.finding_count} flag${c.finding_count !== 1 ? 's' : ''}`
+                        : `${c.passages.length} docs`}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })
+        )}
       </nav>
 
-      <div className="p-3.5 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 space-y-1">
-        <div className="font-semibold text-slate-700">Human-in-the-Loop Policy</div>
-        <p className="leading-relaxed">
-          Deterministic checks + strict verbatim citation verification. Every finding requires explicit human sign-off.
-        </p>
+      <div className="hidden lg:block px-4 py-3 border-t border-white/10 text-[11px] text-[#71717A] leading-relaxed">
+        Zero write-back to source records. Every discrepancy requires explicit human sign-off.
       </div>
     </aside>
   );
